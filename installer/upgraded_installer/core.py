@@ -1,0 +1,169 @@
+"""Reconhece a ROM pelo conteúdo, aplica o patch dela e entrega o jogo só depois de reler e conferir o resultado."""
+from hashlib import sha256
+import json
+from os import fstat
+from pathlib import Path
+from shutil import copyfile, copytree, disk_usage
+from tempfile import TemporaryDirectory
+
+from . import melonds, windows
+from .pacote import MANIFEST_SHA256
+from .patch import BLOCK, apply, fingerprint, noop
+from .textos import Problem, say
+
+MANIFEST = 'manifesto.json'
+FOLDER = 'METAL MAX - UPGRADED'
+LABELS = {'JP': 'JP', 'ENG': 'EN', 'BR': 'PT-BR'}             # versão da ROM -> como ela aparece nos nomes
+ICON = 'Metal Max 3.ico'
+ASSETS = Path(__file__).resolve().parent / 'assets'
+EXTENSIONS = ('.nds',)
+GAME_CODE = b'BM9J'
+
+
+class Cancelled(Exception):
+    pass
+
+
+def game_name(version):
+    return f'Metal Max 3 Upgraded ({LABELS[version]}).nds'    # só ASCII: o melonDS abre pela linha de comando
+
+
+def folder_name(version=None):
+    return f'{FOLDER} ({LABELS[version]})' if version else FOLDER
+
+
+def installed(folder):
+    """Versão do jogo que já está na pasta, ou None."""
+    return next((v for v in LABELS if (folder / game_name(v)).is_file()), None)
+
+
+def read_package(folder, expected=MANIFEST_SHA256):
+    """Lê e confere o manifesto e os três patches: (manifesto, {versão: bytes do patch})."""
+    try:
+        raw = (folder / MANIFEST).read_bytes()
+        if sha256(raw).hexdigest() != expected:
+            raise Problem('damaged')
+        manifest = json.loads(raw)
+        deltas = {v: (folder / card['patch']['nome']).read_bytes() for v, card in manifest['versoes'].items()}
+    except OSError as exc:
+        raise Problem('missing') from exc
+    if any(sha256(d).hexdigest() != manifest['versoes'][v]['patch']['sha256'] for v, d in deltas.items()):
+        raise Problem('damaged')
+    return manifest, deltas
+
+
+def stamp(info):
+    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns
+
+
+def detect(path, manifest, check=noop, progress=noop):
+    """(versão, marca do arquivo) pela comparação de tamanho e SHA-256; Problem com o motivo se não for uma das três."""
+    if path.suffix.lower() not in EXTENSIONS:
+        raise Problem('bad_kind')
+    cards = manifest['versoes']
+    try:
+        with path.open('rb') as file:
+            mark = stamp(fstat(file.fileno()))
+            header, size, digest = file.read(16), mark[2], ''
+            if size in {card[side]['bytes'] for card in cards.values() for side in ('original', 'resultado')}:
+                file.seek(0)
+                digest, _ = fingerprint(file, check, lambda done: progress(done, size))
+            if stamp(fstat(file.fileno())) != mark:
+                raise Problem('bad_moved')
+    except OSError as exc:
+        raise Problem('bad_read') from exc
+    for version, card in cards.items():
+        if (size, digest) == (card['original']['bytes'], card['original']['sha256']):
+            return version, mark
+        if digest == card['resultado']['sha256']:
+            raise Problem('bad_modded')
+    raise Problem('bad_version' if header[12:16] == GAME_CODE else 'bad_game')
+
+
+def check_game(game, expected, check=noop, progress=noop):
+    try:
+        with game.open('rb') as file:
+            right = file.seek(0, 2) == expected['bytes'] and not file.seek(0) and fingerprint(
+                file, check, lambda done: progress(done, expected['bytes']))[0] == expected['sha256']
+    except OSError:
+        right = False
+    if not right:
+        raise Problem('other_game')
+
+
+def build_game(folder, rom, destination, manifest, deltas, language, emit, progress, check):
+    """Gera destination com o jogo e devolve a versão. Nada aparece no destino antes de o resultado ser relido e conferido."""
+    if destination.exists():
+        raise Problem('folder_exists')
+    if not destination.parent.is_dir():
+        raise Problem('folder_parent')
+    emit('step_rom')
+    version, mark = detect(rom, manifest, check, progress)
+    result = manifest['versoes'][version]['resultado']
+    if disk_usage(destination.parent).free < result['bytes'] + 64 * BLOCK:
+        raise Problem('no_space', size=150)
+    with TemporaryDirectory(dir=destination.parent, prefix='.mm3-') as scratch:
+        stage = Path(scratch) / 'resultado'
+        stage.mkdir()
+        game = stage / game_name(version)
+        with rom.open('rb') as source, game.open('x+b') as output:
+            if stamp(fstat(source.fileno())) != mark:
+                raise Problem('bad_moved')
+            emit('step_apply')
+            try:
+                digest = apply(deltas[version], source, output, check, lambda done: progress(done, result['bytes']))
+            except Problem:
+                raise
+            except ValueError as exc:                          # patch.py explica o defeito do patch; para a pessoa, o remédio é um só
+                raise Problem('damaged') from exc
+        if digest != result['sha256']:
+            raise Problem('damaged')
+        emit('step_game')
+        check_game(game, result, check, progress)
+        copyfile(folder / f'README.{language}.txt', stage / 'README.txt')
+        copytree(folder / 'licencas', stage / 'licenses')
+        check()
+        if destination.exists():
+            raise Problem('folder_exists')
+        stage.rename(destination)
+    return version
+
+
+def install(folder, rom, destination, *, full=False, resume=False, desktop=None, language='en', emit=noop, progress=noop,
+            cancelled=lambda: False, expected=MANIFEST_SHA256):
+    """Devolve (jogo, emulador, atalho). full: também baixa o melonDS e cria o atalho. resume: o jogo já está na pasta."""
+    def check():
+        if cancelled():
+            raise Cancelled
+
+    destination = destination.resolve()
+    check()
+    emit('step_package')
+    manifest, deltas = read_package(folder, expected)
+    if resume:
+        version = installed(destination)
+        if version is None:
+            raise Problem('other_game')
+        emit('step_game')
+        check_game(destination / game_name(version), manifest['versoes'][version]['resultado'], check, progress)
+    else:
+        version = build_game(folder, rom, destination, manifest, deltas, language, emit, progress, check)
+    game = destination / game_name(version)
+    if not full:
+        return game, None, None
+    check()
+    emulator = destination / 'melonDS'
+    executable = emulator / melonds.EXE
+    if not emulator.exists():
+        if disk_usage(destination).free < 128 * BLOCK:
+            raise Problem('no_space', size=128)
+        melonds.fetch_portable(emulator, check, progress, emit)
+    elif not executable.is_file():
+        raise Problem('emulator_folder')
+    check()
+    emit('step_shortcut')
+    icon = destination / ICON
+    if not icon.is_file():
+        copyfile(ASSETS / 'cora.ico', icon)
+    shortcut = windows.write_shortcut(desktop or windows.desktop_path(), executable, game, icon, folder_name(version), say(language, 'shortcut_text'))
+    return game, executable, shortcut

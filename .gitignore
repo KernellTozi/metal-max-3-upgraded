@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+/installer/.venv/
+/installer/build/
+/installer/dist/
+*.nds
+*.sav
+*.bps
+*.exe

@@ -1,0 +1,59 @@
+{
+ "mod": "METAL MAX - UPGRADED",
+ "versao": "1.0.0",
+ "jogo": "Metal Max 3",
+ "codigo": "BM9J",
+ "versoes": {
+  "JP": {
+   "original": {
+    "bytes": 67108864,
+    "sha256": "a22662355b6437727de54cb9ffb06284b5b9eea9e62a9e7b99806440de062ff5",
+    "crc32": "0FC508B3"
+   },
+   "resultado": {
+    "bytes": 68220941,
+    "sha256": "3eb9607113f7c2720c06838c6d9f9bb124c9e56fcb45587b874cafb00ff181d5",
+    "crc32": "B64A7680"
+   },
+   "patch": {
+    "nome": "METAL_MAX_UPGRADED_v1.0.0_JP.bps",
+    "bytes": 921110,
+    "sha256": "0944bdd9f6d6880c23c1e901ac2413fba5d320d4391f6b229f4a82a347ca56d2"
+   }
+  },
+  "ENG": {
+   "original": {
+    "bytes": 67108864,
+    "sha256": "4c47388a075a2deee3cabd1e630e1968d844b51b0a29429e2743fa8ec00e3595",
+    "crc32": "F6793E12"
+   },
+   "resultado": {
+    "bytes": 69188272,
+    "sha256": "7e9ac5a78f97acb5d978e9f29e36fe5e7efca7e3ded692637b58710d324714a1",
+    "crc32": "E0F16B37"
+   },
+   "patch": {
+    "nome": "METAL_MAX_UPGRADED_v1.0.0_ENG.bps",
+    "bytes": 889793,
+    "sha256": "e1dc32cae315374137bc7a2284df6f2ae8a95d7f0b50f747de6e39e151d94f5e"
+   }
+  },
+  "BR": {
+   "original": {
+    "bytes": 66897300,
+    "sha256": "ad1b05f0aa4ce0e243c7468ee4f5270b6cf9a889c688e4a0d8cb6644ea30cfd6",
+    "crc32": "AF7CEE5A"
+   },
+   "resultado": {
+    "bytes": 67567102,
+    "sha256": "1073f9ed875f1ad5b3b1086d4061462540cd6ba7985c1bf902060c35c638a1e4",
+    "crc32": "07B3FCAA"
+   },
+   "patch": {
+    "nome": "METAL_MAX_UPGRADED_v1.0.0_BR.bps",
+    "bytes": 677033,
+    "sha256": "e3e66f4c91822a6bfd1e6b033e7a779e5be6085bb874bfe52fcfd7a47443e540"
+   }
+  }
+ }
+}

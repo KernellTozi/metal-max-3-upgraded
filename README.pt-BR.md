@@ -78,7 +78,27 @@ Achou um problema? [Abra uma issue](https://github.com/KernellTozi/metal-max-3-u
 
 O instalador é livre, sob a licença [GPL-3.0](LICENSE), e o código está em [`installer/`](installer). [Como compilar](installer/README.md) · [Licenças de terceiros](installer/licencas/THIRD_PARTY_NOTICES.md)
 
-A licença vale para o código do instalador. Os patches, o mod, a marca e a arte do jogo têm sua própria procedência.
+A licença vale para o código do instalador. O mod e os patches seguem as [regras de uso](#regras-de-uso). As marcas e a arte do jogo pertencem aos seus donos.
+
+## Regras de uso
+
+Você pode fazer o seguinte sem pedir antes, desde que respeite as condições abaixo:
+
+- Modificar este mod e publicar sua própria versão.
+- Incluí-lo em projetos de tradução.
+- Usá-lo como base para mods de outros jogos.
+- Compartilhar de graça em sites, fóruns e redes sociais.
+- Usar o instalador nos seus projetos. O código dele é aberto, sob a GPL-3.0: você pode estudar, modificar e adaptar para outros jogos.
+
+**Condições**
+
+1. **Só para uso não comercial.** É estritamente proibido vender este mod, versões derivadas dele ou ROMs que o contenham, direta ou indiretamente. Isso inclui mini consoles, cartões de memória, mídias físicas, serviços pagos e pacotes comerciais. O mod deve sempre chegar de graça aos jogadores. Isso é inegociável.
+2. **Transparência sobre IA.** Este projeto foi feito com a ajuda de inteligência artificial. Se você o usar em outro projeto, diga isso claramente na documentação e nas publicações. Não apresente essa parte como feita inteiramente à mão.
+3. **Mantenha o projeto colaborativo.** Se publicar uma versão baseada neste mod, deixe públicos no GitHub os arquivos editáveis, os scripts e a documentação, para que outros possam estudar e melhorar. Não inclua a ROM nem arquivos extraídos do jogo. As versões derivadas devem seguir estas mesmas condições.
+4. **Dê os créditos.** Metal Max - Upgraded, de Kernell Tozi, desenvolvido com a ajuda de inteligência artificial.
+5. **Respeite os direitos de terceiros.** Estas permissões cobrem só as contribuições originais deste projeto, e não o jogo original, suas marcas e recursos, nem o trabalho de outras pessoas. Compartilhe só patches e arquivos que você tenha permissão para publicar.
+
+O código do instalador segue a [GPL-3.0](LICENSE), e não estas condições, mas o mod que vai dentro dele continua seguindo estas regras.
 
 ## Créditos
 

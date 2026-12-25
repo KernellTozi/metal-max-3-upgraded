@@ -1,4 +1,4 @@
-METAL MAX - UPGRADED v{versao}
+Metal Max 3 Upgraded v{versao}
 Gameplay mod for Metal Max 3 (Nintendo DS)
 Kernell Tozi - 2026
 

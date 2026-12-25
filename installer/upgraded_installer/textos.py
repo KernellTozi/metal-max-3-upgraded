@@ -19,7 +19,7 @@ def say(language, key, **values):
 
 # chave: (inglês, japonês, português)
 TEXTS = {
-    'window': ('METAL MAX - UPGRADED — Installer', 'METAL MAX - UPGRADED — インストーラー', 'METAL MAX - UPGRADED — Instalador'),
+    'window': ('Metal Max 3 Upgraded — Installer', 'Metal Max 3 Upgraded — インストーラー', 'Metal Max 3 Upgraded — Instalador'),
     'subtitle': ('Gameplay mod for Metal Max 3 — v{version}', 'メタルマックス3 ゲームプレイMOD — v{version}', 'Mod de jogabilidade para Metal Max 3 — v{version}'),
     'start': ('Select your Metal Max 3 ROM to begin.', 'メタルマックス3のROMを選択してください。', 'Selecione a sua ROM de Metal Max 3 para começar.'),
     'ready': ('Ready to start.', '準備ができました。', 'Tudo pronto para começar.'),
@@ -77,9 +77,9 @@ TEXTS = {
                  'Não foi possível ler o arquivo. Confira se ele existe e se pode ser aberto.'),
     'bad_moved': ('The file changed during the check. Select it again.', '確認中にファイルが変更されました。もう一度選択してください。',
                   'O arquivo mudou durante a verificação. Selecione-o novamente.'),
-    'bad_modded': ('This ROM already has METAL MAX - UPGRADED. Select the ROM without the mod.',
-                   'このROMにはすでに METAL MAX - UPGRADED が適用されています。MOD適用前のROMを選択してください。',
-                   'Esta ROM já está com o METAL MAX - UPGRADED. Selecione a ROM sem o mod.'),
+    'bad_modded': ('This ROM already has Metal Max 3 Upgraded. Select the ROM without the mod.',
+                   'このROMにはすでに Metal Max 3 Upgraded が適用されています。MOD適用前のROMを選択してください。',
+                   'Esta ROM já está com o Metal Max 3 Upgraded. Selecione a ROM sem o mod.'),
     'bad_version': ('This is Metal Max 3, but not one of the three supported versions: the file was modified, trimmed, or is another version of a translation.',
                     'メタルマックス3ですが、対応している3つのバージョンではありません。改造・トリミングされているか、翻訳の別バージョンです。',
                     'É Metal Max 3, mas não é uma das três versões aceitas: o arquivo foi modificado, cortado ou é outra versão de uma tradução.'),

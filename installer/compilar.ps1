@@ -12,7 +12,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'O pacote do mod não é o que este instalador aceita.' }
     $assets = Join-Path $PSScriptRoot 'upgraded_installer/assets'
     & $Python -m PyInstaller --noconfirm --clean --onefile --windowed --noupx --log-level WARN `
-      --name 'METAL_MAX_UPGRADED_Installer' --distpath $Saida --workpath $Trabalho --specpath $Trabalho `
+      --name 'METAL_MAX_3_UPGRADED_Installer' --distpath $Saida --workpath $Trabalho --specpath $Trabalho `
       --icon (Join-Path $assets 'cora.ico') --add-data "$assets;upgraded_installer/assets" --add-data "$Pacote;mod" main.py
     if ($LASTEXITCODE -ne 0) { throw "PyInstaller terminou com código $LASTEXITCODE" }
 } finally {

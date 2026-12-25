@@ -1,5 +1,5 @@
-METAL MAX - UPGRADED v{versao}
-Mod de jogabilidade para Metal Max 3 (Nintendo DS)
+Metal Max 3 Upgraded v{versao}
+Mod de jogabilidade não oficial (Nintendo DS)
 Kernell Tozi - 2026
 
 O jogo é o arquivo "Metal Max 3 Upgraded (...).nds", nesta pasta.

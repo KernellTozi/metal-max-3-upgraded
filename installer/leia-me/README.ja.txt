@@ -1,4 +1,4 @@
-METAL MAX - UPGRADED v{versao}
+Metal Max 3 Upgraded v{versao}
 メタルマックス3（ニンテンドーDS）ゲームプレイMOD
 Kernell Tozi - 2026
 

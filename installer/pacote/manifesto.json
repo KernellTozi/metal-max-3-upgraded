@@ -1,5 +1,5 @@
 {
- "mod": "METAL MAX - UPGRADED",
+ "mod": "Metal Max 3 Upgraded",
  "versao": "1.0.0",
  "jogo": "Metal Max 3",
  "codigo": "BM9J",
@@ -16,7 +16,7 @@
     "crc32": "B64A7680"
    },
    "patch": {
-    "nome": "METAL_MAX_UPGRADED_v1.0.0_JP.bps",
+    "nome": "METAL_MAX_3_UPGRADED_v1.0.0_JP.bps",
     "bytes": 921110,
     "sha256": "0944bdd9f6d6880c23c1e901ac2413fba5d320d4391f6b229f4a82a347ca56d2"
    }
@@ -33,7 +33,7 @@
     "crc32": "E0F16B37"
    },
    "patch": {
-    "nome": "METAL_MAX_UPGRADED_v1.0.0_ENG.bps",
+    "nome": "METAL_MAX_3_UPGRADED_v1.0.0_ENG.bps",
     "bytes": 889793,
     "sha256": "e1dc32cae315374137bc7a2284df6f2ae8a95d7f0b50f747de6e39e151d94f5e"
    }
@@ -50,7 +50,7 @@
     "crc32": "07B3FCAA"
    },
    "patch": {
-    "nome": "METAL_MAX_UPGRADED_v1.0.0_BR.bps",
+    "nome": "METAL_MAX_3_UPGRADED_v1.0.0_BR.bps",
     "bytes": 677033,
     "sha256": "e3e66f4c91822a6bfd1e6b033e7a779e5be6085bb874bfe52fcfd7a47443e540"
    }

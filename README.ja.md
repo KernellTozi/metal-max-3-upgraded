@@ -1,4 +1,4 @@
-# METAL MAX - UPGRADED
+# Metal Max 3 Upgraded
 
 [English](README.md) · **日本語** · [Português](README.pt-BR.md)
 
@@ -6,7 +6,7 @@
 
 ## ダウンロード
 
-**[Windows用インストーラーをダウンロード](https://github.com/KernellTozi/metal-max-3-upgraded/releases/latest/download/METAL_MAX_UPGRADED_Installer.exe)**（15 MB） · [すべてのファイル](https://github.com/KernellTozi/metal-max-3-upgraded/releases/latest)
+**[Windows用インストーラーをダウンロード](https://github.com/KernellTozi/metal-max-3-upgraded/releases/latest/download/METAL_MAX_3_UPGRADED_Installer.exe)**（15 MB） · [すべてのファイル](https://github.com/KernellTozi/metal-max-3-upgraded/releases/latest)
 
 ![インストーラーの画面](images/installer-ja.png)
 
@@ -60,9 +60,9 @@
 
 | パッチ | 適用するROM | 適用後のSHA-256 |
 | --- | --- | --- |
-| `METAL_MAX_UPGRADED_v1.0.0_JP.bps` | 日本語版 | `3eb9607113f7c2720c06838c6d9f9bb124c9e56fcb45587b874cafb00ff181d5` |
-| `METAL_MAX_UPGRADED_v1.0.0_ENG.bps` | 英語版 | `7e9ac5a78f97acb5d978e9f29e36fe5e7efca7e3ded692637b58710d324714a1` |
-| `METAL_MAX_UPGRADED_v1.0.0_BR.bps` | ブラジル・ポルトガル語版 | `1073f9ed875f1ad5b3b1086d4061462540cd6ba7985c1bf902060c35c638a1e4` |
+| `METAL_MAX_3_UPGRADED_v1.0.0_JP.bps` | 日本語版 | `3eb9607113f7c2720c06838c6d9f9bb124c9e56fcb45587b874cafb00ff181d5` |
+| `METAL_MAX_3_UPGRADED_v1.0.0_ENG.bps` | 英語版 | `7e9ac5a78f97acb5d978e9f29e36fe5e7efca7e3ded692637b58710d324714a1` |
+| `METAL_MAX_3_UPGRADED_v1.0.0_BR.bps` | ブラジル・ポルトガル語版 | `1073f9ed875f1ad5b3b1086d4061462540cd6ba7985c1bf902060c35c638a1e4` |
 
 ## 注意点
 
@@ -93,7 +93,7 @@
 1. **非営利目的に限ります。** このMOD、その派生版、これを含むROMの販売は、直接・間接を問わず固く禁止します。ミニゲーム機、メモリーカード、物理メディア、有料サービス、商用のセット販売も含みます。このMODは、必ず無料でプレイヤーに届けられなければなりません。この条件は譲れません。
 2. **AIの使用を明記してください。** このプロジェクトは人工知能の助けを借りて制作しました。他のプロジェクトで使う場合は、説明書や告知にそのことをはっきり書いてください。その部分をすべて手作業で作ったものとして紹介しないでください。
 3. **共同開発を大切にしてください。** このMODを基にしたバージョンを公開する場合は、他の人が研究や改良をできるように、編集可能なファイル、スクリプト、説明書をGitHubで公開してください。ROMやゲームから抽出したファイルは含めないでください。派生版にも同じ条件が適用されます。
-4. **クレジットを表記してください。** Metal Max - Upgraded、制作：Kernell Tozi、人工知能の助けを借りて開発。
+4. **クレジットを表記してください。** Metal Max 3 Upgraded、制作：Kernell Tozi、人工知能の助けを借りて開発。
 5. **第三者の権利を尊重してください。** この許可の対象は、このプロジェクト独自の部分だけです。元のゲーム、その商標や素材、他の人の作品は対象外です。公開を許可されたパッチとファイルだけを共有してください。
 
 インストーラーのコードには、この条件ではなく[GPL-3.0](LICENSE)が適用されます。ただし、同梱のMODにはこの条件が適用されます。

@@ -1,4 +1,4 @@
-# METAL MAX - UPGRADED
+# Metal Max 3 Upgraded
 
 **English** · [日本語](README.ja.md) · [Português](README.pt-BR.md)
 
@@ -6,7 +6,7 @@ Unofficial gameplay mod for **Metal Max 3** (Nintendo DS). It works with the ori
 
 ## Download
 
-**[Download the installer for Windows](https://github.com/KernellTozi/metal-max-3-upgraded/releases/latest/download/METAL_MAX_UPGRADED_Installer.exe)** (15 MB) · [All files](https://github.com/KernellTozi/metal-max-3-upgraded/releases/latest)
+**[Download the installer for Windows](https://github.com/KernellTozi/metal-max-3-upgraded/releases/latest/download/METAL_MAX_3_UPGRADED_Installer.exe)** (15 MB) · [All files](https://github.com/KernellTozi/metal-max-3-upgraded/releases/latest)
 
 ![Installer window](images/installer-en.png)
 
@@ -60,9 +60,9 @@ The [download page](https://github.com/KernellTozi/metal-max-3-upgraded/releases
 
 | Patch | Apply to | SHA-256 of the result |
 | --- | --- | --- |
-| `METAL_MAX_UPGRADED_v1.0.0_JP.bps` | Japanese | `3eb9607113f7c2720c06838c6d9f9bb124c9e56fcb45587b874cafb00ff181d5` |
-| `METAL_MAX_UPGRADED_v1.0.0_ENG.bps` | English | `7e9ac5a78f97acb5d978e9f29e36fe5e7efca7e3ded692637b58710d324714a1` |
-| `METAL_MAX_UPGRADED_v1.0.0_BR.bps` | Brazilian Portuguese | `1073f9ed875f1ad5b3b1086d4061462540cd6ba7985c1bf902060c35c638a1e4` |
+| `METAL_MAX_3_UPGRADED_v1.0.0_JP.bps` | Japanese | `3eb9607113f7c2720c06838c6d9f9bb124c9e56fcb45587b874cafb00ff181d5` |
+| `METAL_MAX_3_UPGRADED_v1.0.0_ENG.bps` | English | `7e9ac5a78f97acb5d978e9f29e36fe5e7efca7e3ded692637b58710d324714a1` |
+| `METAL_MAX_3_UPGRADED_v1.0.0_BR.bps` | Brazilian Portuguese | `1073f9ed875f1ad5b3b1086d4061462540cd6ba7985c1bf902060c35c638a1e4` |
 
 ## Good to know
 
@@ -93,7 +93,7 @@ You are free to do the following, without asking first, as long as you respect t
 1. **Non-commercial use only.** Selling this mod, versions derived from it or ROMs that contain it is strictly forbidden, directly or indirectly. This includes mini consoles, memory cards, physical media, paid services and commercial bundles. The mod must always reach players for free. This is not negotiable.
 2. **Be open about AI.** This project was made with the help of artificial intelligence. If you use it in another project, say so clearly in your documentation and posts. Do not present that part as made entirely by hand.
 3. **Keep it collaborative.** If you publish a version based on this mod, make its editable files, scripts and documentation public on GitHub, so others can study and improve it. Do not include the ROM or files extracted from the game. Derived versions must follow these same conditions.
-4. **Give credit.** Metal Max - Upgraded, by Kernell Tozi, developed with the help of artificial intelligence.
+4. **Give credit.** Metal Max 3 Upgraded, by Kernell Tozi, developed with the help of artificial intelligence.
 5. **Respect third-party rights.** These permissions cover only the original contributions of this project, not the original game, its trademarks and assets, or the work of others. Share only patches and files you are allowed to publish.
 
 The installer's code follows [GPL-3.0](LICENSE) instead of these conditions, but the mod included in it still follows them.

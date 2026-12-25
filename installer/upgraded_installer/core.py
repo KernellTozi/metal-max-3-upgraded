@@ -12,7 +12,7 @@ from .patch import BLOCK, apply, fingerprint, noop
 from .textos import Problem, say
 
 MANIFEST = 'manifesto.json'
-FOLDER = 'METAL MAX - UPGRADED'
+FOLDER = 'Metal Max 3 Upgraded'
 LABELS = {'JP': 'JP', 'ENG': 'EN', 'BR': 'PT-BR'}             # versão da ROM -> como ela aparece nos nomes
 ICON = 'Metal Max 3.ico'
 ASSETS = Path(__file__).resolve().parent / 'assets'

@@ -1,3 +1,3 @@
-"""Instalador do mod METAL MAX - UPGRADED, para Metal Max 3."""
+"""Instalador do mod Metal Max 3 Upgraded."""
 
 VERSION = '1.0.0'

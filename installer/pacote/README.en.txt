@@ -1,4 +1,4 @@
-﻿METAL MAX - UPGRADED v1.0.0
+﻿Metal Max 3 Upgraded v1.0.0
 Gameplay mod for Metal Max 3 (Nintendo DS)
 Kernell Tozi - 2026
 

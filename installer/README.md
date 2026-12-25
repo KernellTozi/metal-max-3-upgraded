@@ -1,4 +1,4 @@
-# METAL MAX - UPGRADED — installer
+# Metal Max 3 Upgraded — installer
 
 Source code of the installer for 64-bit Windows. Kernell Tozi, 2026. GPL-3.0-only (`LICENSE`); other licenses in `licencas/`. Comments in the code are in Portuguese.
 
@@ -23,5 +23,5 @@ python -m venv .venv
 To open it without building: `python main.py`. The executable goes to `dist/`. To check it without opening the window:
 
 ```powershell
-.\dist\METAL_MAX_UPGRADED_Installer.exe --diagnostico instalar --modo rom --rom ROM.nds --saida NEW_FOLDER --relatorio report.json
+.\dist\METAL_MAX_3_UPGRADED_Installer.exe --diagnostico instalar --modo rom --rom ROM.nds --saida NEW_FOLDER --relatorio report.json
 ```

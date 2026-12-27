@@ -24,11 +24,21 @@ Unofficial gameplay mod for **Metal Max 3** (Nintendo DS). It works with the ori
 - The danger sensor works from the start.
 - The skill menu remembers the last skill used.
 - Searching an empty spot shows a quick "..." balloon.
+- Vending machines sell with a single press, and their prize draw runs at 3x speed.
+- The car wash asks only once.
 
 **New content**
 - **Lure:** a new skill for the main character at level 25. Choose a monster and bring it to you.
 - **Ken**, from Metal Max 2: Reloaded, can be recruited at Nukka's Bar.
 - The chassis shop can revert a chassis to its original model.
+- Reach level 999 with experience alone.
+- Each engine upgrade adds 0.10 t of load capacity and only 0.01 t of weight.
+- The vehicle camouflage item stays on until you turn it off. It has no effect on foot and works again when you get back in the vehicle.
+
+**Fix**
+- Fixes a crash of the original game in battles with many enemies and shots on screen.
+
+See [what is new in each version](https://github.com/KernellTozi/metal-max-3-upgraded/releases).
 
 ![Target HP in battle, Brazilian Portuguese version](images/battle.png)
 
@@ -42,7 +52,19 @@ You need 64-bit Windows and your own ROM. **The game is not included.**
    - **Full installation for Windows (recommended):** downloads the melonDS emulator from its official page, sets it up and creates a desktop shortcut.
    - **Create only the modded game (.nds):** for another emulator or platform. Works offline.
 
+To play in Brazilian Portuguese, the ROM must have our [PT-BR translation v1.1.0](https://github.com/KernellTozi/metal-max-3-pt-br). Apply the translation first, then the mod.
+
 Your ROM is never changed. Windows may warn that the program is unknown, because it has no digital signature. You can compare the file with the published [SHA-256](SHA256.txt).
+
+### Updating from an older version
+
+Install the new version over the ROM without the mod, not over the game that already has it.
+
+1. Move or rename the old shortcut and the old folder. Do not delete the folder: your save is in it.
+2. Install the new version.
+3. Copy the `.sav` file from the old folder to the new one.
+
+If you use the camouflage item, turn it on once more after updating.
 
 ### Supported ROMs
 
@@ -52,7 +74,7 @@ The file name does not matter. The content must be exactly one of these:
 | --- | --- | --- | --- |
 | Japanese, original | 67,108,864 | `0FC508B3` | `a22662355b6437727de54cb9ffb06284b5b9eea9e62a9e7b99806440de062ff5` |
 | English, Metal Dreamers v1.0 | 67,108,864 | `F6793E12` | `4c47388a075a2deee3cabd1e630e1968d844b51b0a29429e2743fa8ec00e3595` |
-| Brazilian Portuguese, [Kernell Tozi v1.0.0](https://github.com/KernellTozi/metal-max-3-pt-br) | 66,897,300 | `AF7CEE5A` | `ad1b05f0aa4ce0e243c7468ee4f5270b6cf9a889c688e4a0d8cb6644ea30cfd6` |
+| Brazilian Portuguese, [Kernell Tozi v1.1.0](https://github.com/KernellTozi/metal-max-3-pt-br) | 66,897,300 | `11F52D61` | `13112a87968989f39d958afce63b77b9c9cce83fe59ae3bd9fbe93ac5784a9b2` |
 
 ### Other systems
 
@@ -60,9 +82,9 @@ The [download page](https://github.com/KernellTozi/metal-max-3-upgraded/releases
 
 | Patch | Apply to | SHA-256 of the result |
 | --- | --- | --- |
-| `METAL_MAX_3_UPGRADED_v1.0.0_JP.bps` | Japanese | `3eb9607113f7c2720c06838c6d9f9bb124c9e56fcb45587b874cafb00ff181d5` |
-| `METAL_MAX_3_UPGRADED_v1.0.0_ENG.bps` | English | `7e9ac5a78f97acb5d978e9f29e36fe5e7efca7e3ded692637b58710d324714a1` |
-| `METAL_MAX_3_UPGRADED_v1.0.0_BR.bps` | Brazilian Portuguese | `1073f9ed875f1ad5b3b1086d4061462540cd6ba7985c1bf902060c35c638a1e4` |
+| `METAL_MAX_3_UPGRADED_v1.1.0_JP.bps` | Japanese | `a7e7e447f65318f0b339a953063fe7bc97548d86945b705c3e250a09c5af7326` |
+| `METAL_MAX_3_UPGRADED_v1.1.0_ENG.bps` | English | `3c49d03c2b3fe554d224c1dbe3a6b3a82c8b39ebe3850577d975319df77907ef` |
+| `METAL_MAX_3_UPGRADED_v1.1.0_BR.bps` | Brazilian Portuguese | `3d2e35904abda7a1b112a3208c158182888881d4b32c6d13dbc740b9cf3fce60` |
 
 ## Good to know
 

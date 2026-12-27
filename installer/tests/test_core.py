@@ -178,6 +178,15 @@ class InstallTests(unittest.TestCase):
             self.rom.write_bytes(data)
             self.refuses(key)
 
+    def test_older_versions_are_recognized(self):
+        for key in ('bad_old_br', 'bad_modded'):
+            old = HEADER + key.encode() * 40                 # tamanho diferente de todas as versões atuais
+            self.rom.write_bytes(old)
+            self.refuses('bad_version')
+            with mock.dict(core.OLD, {sha256(old).hexdigest(): key}):
+                self.refuses(key)
+        self.assertEqual({k for k in core.OLD.values()}, {'bad_old_br', 'bad_modded'})
+
     def test_wrong_kind_and_missing(self):
         self.rom = self.rom.rename(self.root / 'rom.zip')
         self.refuses('bad_kind')

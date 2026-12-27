@@ -24,11 +24,21 @@ Mod de jogabilidade não oficial para **Metal Max 3** (Nintendo DS). Funciona co
 - O sensor de perigo funciona desde o início.
 - O menu de técnicas lembra a última que você usou.
 - Procurar num lugar vazio mostra só um balão "...", mais rápido.
+- As máquinas de venda vendem com um toque, e o sorteio delas roda em 3x.
+- O lava-jato pergunta uma vez só.
 
 **Novidades**
 - **Atrair com isca:** técnica nova do protagonista, no nível 25. Escolha um monstro e traga-o até você.
 - **Ken**, do Metal Max 2: Reloaded, pode ser recrutado no Bar do Nukka.
 - A oficina de chassi pode reverter um chassi ao modelo original.
+- Dá para chegar ao nível 999 só com experiência.
+- Cada modificação de motor soma 0,10 t de carga e só 0,01 t de peso.
+- A **Camuflagem protetora** fica ligada até você desligar. A pé ela não faz efeito, e volta sozinha quando você entra no veículo.
+
+**Correção**
+- Corrige uma trava do jogo original em lutas com muitos inimigos e tiros na tela.
+
+Veja [o que mudou em cada versão](https://github.com/KernellTozi/metal-max-3-upgraded/releases).
 
 ![HP do alvo na luta](images/battle.png)
 
@@ -42,9 +52,19 @@ Você precisa de Windows de 64 bits e da sua própria ROM. **O jogo não está i
    - **Instalação completa para Windows (recomendado):** baixa o emulador melonDS da página oficial, configura e cria um atalho na área de trabalho.
    - **Gerar apenas o jogo com o mod (.nds):** para outro emulador ou plataforma. Funciona sem internet.
 
-Para jogar em português, a ROM precisa estar com a [nossa tradução PT-BR v1.0.0](https://github.com/KernellTozi/metal-max-3-pt-br). Aplique a tradução primeiro e o mod depois.
+Para jogar em português, a ROM precisa estar com a [nossa tradução PT-BR v1.1.0](https://github.com/KernellTozi/metal-max-3-pt-br). Aplique a tradução primeiro e o mod depois.
 
 A sua ROM não é alterada. O Windows pode avisar que o programa é desconhecido, porque ele não tem assinatura digital. Se quiser, compare o arquivo com o [SHA-256](SHA256.txt) publicado aqui.
+
+### Atualizar de uma versão anterior
+
+Instale a versão nova sobre a ROM sem o mod, e não sobre o jogo que já tem o mod. Em português, atualize antes a tradução para a v1.1.0.
+
+1. Mova ou renomeie o atalho antigo e a pasta antiga. Não apague a pasta: o seu save está nela.
+2. Instale a versão nova.
+3. Copie o arquivo `.sav` da pasta antiga para a nova.
+
+Se você usa a Camuflagem protetora, ligue-a mais uma vez depois de atualizar.
 
 ### ROMs aceitas
 
@@ -54,7 +74,7 @@ O nome do arquivo não importa. O conteúdo precisa ser exatamente um destes:
 | --- | --- | --- | --- |
 | Japonesa original | 67.108.864 | `0FC508B3` | `a22662355b6437727de54cb9ffb06284b5b9eea9e62a9e7b99806440de062ff5` |
 | Inglesa, Metal Dreamers v1.0 | 67.108.864 | `F6793E12` | `4c47388a075a2deee3cabd1e630e1968d844b51b0a29429e2743fa8ec00e3595` |
-| Brasileira, [Kernell Tozi v1.0.0](https://github.com/KernellTozi/metal-max-3-pt-br) | 66.897.300 | `AF7CEE5A` | `ad1b05f0aa4ce0e243c7468ee4f5270b6cf9a889c688e4a0d8cb6644ea30cfd6` |
+| Brasileira, [Kernell Tozi v1.1.0](https://github.com/KernellTozi/metal-max-3-pt-br) | 66.897.300 | `11F52D61` | `13112a87968989f39d958afce63b77b9c9cce83fe59ae3bd9fbe93ac5784a9b2` |
 
 ### Outros sistemas
 
@@ -62,9 +82,9 @@ Na [página de download](https://github.com/KernellTozi/metal-max-3-upgraded/rel
 
 | Patch | Aplicar na ROM | SHA-256 do resultado |
 | --- | --- | --- |
-| `METAL_MAX_3_UPGRADED_v1.0.0_JP.bps` | Japonesa | `3eb9607113f7c2720c06838c6d9f9bb124c9e56fcb45587b874cafb00ff181d5` |
-| `METAL_MAX_3_UPGRADED_v1.0.0_ENG.bps` | Inglesa | `7e9ac5a78f97acb5d978e9f29e36fe5e7efca7e3ded692637b58710d324714a1` |
-| `METAL_MAX_3_UPGRADED_v1.0.0_BR.bps` | Brasileira | `1073f9ed875f1ad5b3b1086d4061462540cd6ba7985c1bf902060c35c638a1e4` |
+| `METAL_MAX_3_UPGRADED_v1.1.0_JP.bps` | Japonesa | `a7e7e447f65318f0b339a953063fe7bc97548d86945b705c3e250a09c5af7326` |
+| `METAL_MAX_3_UPGRADED_v1.1.0_ENG.bps` | Inglesa | `3c49d03c2b3fe554d224c1dbe3a6b3a82c8b39ebe3850577d975319df77907ef` |
+| `METAL_MAX_3_UPGRADED_v1.1.0_BR.bps` | Brasileira | `3d2e35904abda7a1b112a3208c158182888881d4b32c6d13dbc740b9cf3fce60` |
 
 ## Bom saber
 

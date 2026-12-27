@@ -1,4 +1,4 @@
-﻿Metal Max 3 Upgraded v1.0.0
+﻿Metal Max 3 Upgraded v1.1.0
 Gameplay mod for Metal Max 3 (Nintendo DS)
 Kernell Tozi - 2026
 
@@ -31,6 +31,13 @@ NEW CONTROLS
   Hold L .......... turbo, in battles and in text boxes
   R, in battle .... 3x speed on or off
   L and R ......... change the range, when aiming adjustable weapons
+
+
+UPDATING FROM AN OLDER VERSION
+  1. Move or rename the old shortcut and the old folder. Do not delete the
+     folder: your save is in it.
+  2. Install the new version.
+  3. Copy the .sav file from the old folder to this one.
 
 
 YOUR SAVES

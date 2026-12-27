@@ -33,6 +33,13 @@ NEW CONTROLS
   L and R ......... change the range, when aiming adjustable weapons
 
 
+UPDATING FROM AN OLDER VERSION
+  1. Move or rename the old shortcut and the old folder. Do not delete the
+     folder: your save is in it.
+  2. Install the new version.
+  3. Copy the .sav file from the old folder to this one.
+
+
 YOUR SAVES
   melonDS keeps your progress in a .sav file with the same name as the game, in
   this folder. Make a copy of it before changing versions or deleting the

@@ -18,6 +18,13 @@ ICON = 'Metal Max 3.ico'
 ASSETS = Path(__file__).resolve().parent / 'assets'
 EXTENSIONS = ('.nds',)
 GAME_CODE = b'BM9J'
+MAX_SIZE = 256 << 20                                         # maior que qualquer cartucho do console: não vale a pena ler
+OLD = {                                                      # ROMs de versões anteriores -> motivo da recusa
+    'ad1b05f0aa4ce0e243c7468ee4f5270b6cf9a889c688e4a0d8cb6644ea30cfd6': 'bad_old_br',   # tradução PT-BR v1.0.0
+    '3eb9607113f7c2720c06838c6d9f9bb124c9e56fcb45587b874cafb00ff181d5': 'bad_modded',   # mod v1.0.0: JP, ENG e BR
+    '7e9ac5a78f97acb5d978e9f29e36fe5e7efca7e3ded692637b58710d324714a1': 'bad_modded',
+    '1073f9ed875f1ad5b3b1086d4061462540cd6ba7985c1bf902060c35c638a1e4': 'bad_modded',
+}
 
 
 class Cancelled(Exception):
@@ -65,7 +72,7 @@ def detect(path, manifest, check=noop, progress=noop):
         with path.open('rb') as file:
             mark = stamp(fstat(file.fileno()))
             header, size, digest = file.read(16), mark[2], ''
-            if size in {card[side]['bytes'] for card in cards.values() for side in ('original', 'resultado')}:
+            if header[12:16] == GAME_CODE and size <= MAX_SIZE:
                 file.seek(0)
                 digest, _ = fingerprint(file, check, lambda done: progress(done, size))
             if stamp(fstat(file.fileno())) != mark:
@@ -77,6 +84,8 @@ def detect(path, manifest, check=noop, progress=noop):
             return version, mark
         if digest == card['resultado']['sha256']:
             raise Problem('bad_modded')
+    if digest in OLD:
+        raise Problem(OLD[digest])
     raise Problem('bad_version' if header[12:16] == GAME_CODE else 'bad_game')
 
 

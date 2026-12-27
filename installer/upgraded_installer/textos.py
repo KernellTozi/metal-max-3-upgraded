@@ -35,9 +35,9 @@ TEXTS = {
     'go_done': ('Finish', '完了', 'Concluir'),
 
     'rom': ('Your Metal Max 3 ROM', 'メタルマックス3のROM', 'Sua ROM de Metal Max 3'),
-    'rom_help': ('Original Japanese, English (Metal Dreamers v1.0) or Brazilian Portuguese (v1.0.0), in .nds format. The version is detected automatically.',
-                 '日本語版（オリジナル）、英語版（Metal Dreamers v1.0）、ブラジル・ポルトガル語版（v1.0.0）の .nds ファイル。バージョンは自動で判別します。',
-                 'Japonesa original, inglesa (Metal Dreamers v1.0) ou brasileira (v1.0.0), em formato .nds. A versão é reconhecida sozinha.'),
+    'rom_help': ('Original Japanese, English (Metal Dreamers v1.0) or Brazilian Portuguese (v1.1.0), in .nds format. The version is detected automatically.',
+                 '日本語版（オリジナル）、英語版（Metal Dreamers v1.0）、ブラジル・ポルトガル語版（v1.1.0）の .nds ファイル。バージョンは自動で判別します。',
+                 'Japonesa original, inglesa (Metal Dreamers v1.0) ou brasileira (v1.1.0), em formato .nds. A versão é reconhecida sozinha.'),
     'rom_files': ('Nintendo DS ROM', 'ニンテンドーDSのROM', 'ROM de Nintendo DS'),
     'all_files': ('All files', 'すべてのファイル', 'Todos os arquivos'),
     'folder': ('Destination folder', '保存先フォルダ', 'Pasta de destino'),
@@ -57,11 +57,11 @@ TEXTS = {
     'badge_JP': ('✓ Japanese ROM detected.', '✓ 日本語版のROMを検出しました。', '✓ ROM japonesa detectada.'),
     'badge_ENG': ('✓ English ROM detected (Metal Dreamers v1.0).', '✓ 英語版のROMを検出しました（Metal Dreamers v1.0）。',
                   '✓ ROM inglesa detectada (Metal Dreamers v1.0).'),
-    'badge_BR': ('✓ Brazilian Portuguese ROM detected (v1.0.0).', '✓ ブラジル・ポルトガル語版のROMを検出しました（v1.0.0）。',
-                 '✓ ROM brasileira detectada (v1.0.0).'),
+    'badge_BR': ('✓ Brazilian Portuguese ROM detected (v1.1.0).', '✓ ブラジル・ポルトガル語版のROMを検出しました（v1.1.0）。',
+                 '✓ ROM brasileira detectada (v1.1.0).'),
     'found_JP': ('The mod for the original Japanese version will be applied. The game stays in Japanese. To play in English, start from the Metal Dreamers v1.0 ROM.',
                  'オリジナルの日本語版用のMODを適用します。',
-                 'Será aplicado o mod da versão japonesa, e o jogo continua em japonês. Para jogar em português, aplique antes a nossa tradução PT-BR v1.0.0 '
+                 'Será aplicado o mod da versão japonesa, e o jogo continua em japonês. Para jogar em português, aplique antes a nossa tradução PT-BR v1.1.0 '
                  'e selecione aqui a ROM já traduzida.'),
     'found_ENG': ('The mod for the English version will be applied. The English translation was made by the Metal Dreamers team, which is not affiliated with this mod.',
                   '英語版用のMODを適用します。英語翻訳は Metal Dreamers チームによるもので、同チームはこのMODとは関係ありません。',
@@ -83,6 +83,9 @@ TEXTS = {
     'bad_version': ('This is Metal Max 3, but not one of the three supported versions: the file was modified, trimmed, or is another version of a translation.',
                     'メタルマックス3ですが、対応している3つのバージョンではありません。改造・トリミングされているか、翻訳の別バージョンです。',
                     'É Metal Max 3, mas não é uma das três versões aceitas: o arquivo foi modificado, cortado ou é outra versão de uma tradução.'),
+    'bad_old_br': ('This is an older version of the Brazilian Portuguese translation. Apply translation v1.1.0 to the Japanese ROM and select the new file.',
+                   'ブラジル・ポルトガル語翻訳の古いバージョンです。日本語版のROMに翻訳 v1.1.0 を適用し、新しいファイルを選択してください。',
+                   'Esta é uma versão anterior da tradução PT-BR. Aplique a tradução v1.1.0 na ROM japonesa e selecione aqui o jogo novo.'),
     'bad_game': ('This file is not a Metal Max 3 ROM.', 'メタルマックス3のROMではありません。', 'Este arquivo não é uma ROM de Metal Max 3.'),
 
     'missing': ('The mod files are missing. Download the complete installer again.', 'MODのファイルが見つかりません。インストーラーをもう一度ダウンロードしてください。',
@@ -142,11 +145,18 @@ TEXTS = {
         '•  The HP of the selected target is shown in battle.\n'
         '•  The danger sensor works from the start.\n'
         '•  The skill menu remembers the last skill used.\n'
-        '•  Searching an empty spot shows a quick "..." balloon.\n\n'
+        '•  Searching an empty spot shows a quick "..." balloon.\n'
+        '•  Vending machines sell with a single press, and their prize draw runs at 3x speed.\n'
+        '•  The car wash asks only once.\n\n'
         'New content\n'
         '•  Lure: a new skill for the main character at level 25. Choose a monster and bring it to you.\n'
         '•  Ken, from Metal Max 2: Reloaded, can be recruited at Nukka\'s Bar.\n'
-        '•  The chassis shop can revert a chassis to its original model.',
+        '•  The chassis shop can revert a chassis to its original model.\n'
+        '•  Reach level 999 with experience alone.\n'
+        '•  Each engine upgrade adds 0.10 t of load capacity and only 0.01 t of weight.\n'
+        '•  The vehicle camouflage item stays on until you turn it off.\n\n'
+        'Fix\n'
+        '•  Fixes a crash of the original game in battles with many enemies and shots on screen.',
         '操作\n'
         '•  Bボタンを押している間、走る\n'
         '•  ななめ移動\n'
@@ -158,11 +168,18 @@ TEXTS = {
         '•  戦闘で、選んだ相手のHPを表示\n'
         '•  あぶないセンサーが最初から使える\n'
         '•  特技メニューが最後に使った特技を記憶\n'
-        '•  何もない場所を調べると「…」のフキダシを表示\n\n'
+        '•  何もない場所を調べると「…」のフキダシを表示\n'
+        '•  自動販売機はボタン1回で購入。抽選は3倍速\n'
+        '•  洗車屋の確認は1回だけ\n\n'
         '追加要素\n'
         '•  囮よせ: 主人公がレベル25で覚える特技。モンスターを選んでおびき寄せる\n'
         '•  『メタルマックス2: リローデッド』のケンが、ヌッカの酒場で仲間になる\n'
-        '•  シャシー改造屋で、シャシーを原型に戻せる',
+        '•  シャシー改造屋で、シャシーを原型に戻せる\n'
+        '•  経験値だけでレベル999まで上がる\n'
+        '•  エンジンの改造1回ごとに、積載量+0.10t、重量は+0.01tだけ\n'
+        '•  迷彩シールドは、自分で切るまで有効\n\n'
+        '修正\n'
+        '•  敵や弾が多い戦闘でゲームが止まる、オリジナル版の不具合を修正',
         'Controles\n'
         '•  Segure B para correr.\n'
         '•  Ande na diagonal.\n'
@@ -174,11 +191,18 @@ TEXTS = {
         '•  O HP do alvo escolhido aparece na luta.\n'
         '•  O sensor de perigo funciona desde o início.\n'
         '•  O menu de técnicas lembra a última que você usou.\n'
-        '•  Procurar num lugar vazio mostra só um balão "...", mais rápido.\n\n'
+        '•  Procurar num lugar vazio mostra só um balão "...", mais rápido.\n'
+        '•  As máquinas de venda vendem com um toque, e o sorteio delas roda em 3x.\n'
+        '•  O lava-jato pergunta uma vez só.\n\n'
         'Novidades\n'
         '•  Atrair com isca: técnica nova do protagonista, no nível 25. Escolha um monstro e traga-o até você.\n'
         '•  Ken, do Metal Max 2: Reloaded, pode ser recrutado no Bar do Nukka.\n'
-        '•  A oficina de chassi pode reverter um chassi ao modelo original.'),
+        '•  A oficina de chassi pode reverter um chassi ao modelo original.\n'
+        '•  Dá para chegar ao nível 999 só com experiência.\n'
+        '•  Cada modificação de motor soma 0,10 t de carga e só 0,01 t de peso.\n'
+        '•  A Camuflagem protetora fica ligada até você desligar.\n\n'
+        'Correção\n'
+        '•  Corrige uma trava do jogo original em lutas com muitos inimigos e tiros na tela.'),
     'melonds_title': ('Why melonDS?', 'melonDSを選んだ理由', 'Por que o melonDS?'),
     'melonds_text': (
         'melonDS is a free, open source Nintendo DS emulator in active development.\n\n'
@@ -204,17 +228,17 @@ TEXTS = {
         'The installer recognizes exactly three files, by their content. The file name does not matter:\n\n'
         '•  Japanese: the original game, unmodified\n    CRC32 {JP}\n'
         '•  English: Metal Dreamers translation v1.0\n    CRC32 {ENG}\n'
-        '•  Brazilian Portuguese: Kernell Tozi translation v1.0.0\n    CRC32 {BR}\n\n'
+        '•  Brazilian Portuguese: Kernell Tozi translation v1.1.0\n    CRC32 {BR}\n\n'
         'Any change to the file, such as cheats, trimming or another patch, makes it a different ROM. Use a clean copy.',
         'インストーラーは、次の3つのファイルだけを内容から判別します。ファイル名は関係ありません。\n\n'
         '•  日本語版: 改造されていないオリジナルのゲーム\n    CRC32 {JP}\n'
         '•  英語版: Metal Dreamers 翻訳 v1.0\n    CRC32 {ENG}\n'
-        '•  ブラジル・ポルトガル語版: Kernell Tozi 翻訳 v1.0.0\n    CRC32 {BR}\n\n'
+        '•  ブラジル・ポルトガル語版: Kernell Tozi 翻訳 v1.1.0\n    CRC32 {BR}\n\n'
         'チート、トリミング、ほかのパッチなどで変更されたファイルは、別のROMとして扱われます。変更のないROMを使ってください。',
         'O instalador reconhece exatamente três arquivos, pelo conteúdo. O nome do arquivo não importa:\n\n'
         '•  Japonesa: o jogo original, sem alterações\n    CRC32 {JP}\n'
         '•  Inglesa: tradução da equipe Metal Dreamers, v1.0\n    CRC32 {ENG}\n'
-        '•  Brasileira: tradução de Kernell Tozi, v1.0.0\n    CRC32 {BR}\n\n'
+        '•  Brasileira: tradução de Kernell Tozi, v1.1.0\n    CRC32 {BR}\n\n'
         'Qualquer mudança no arquivo, como trapaças, corte ou outro patch, faz dele outra ROM. Use uma cópia limpa.'),
     'shortcut_text': ('Play Metal Max 3 with the UPGRADED mod', 'メタルマックス3をMOD「UPGRADED」で遊ぶ', 'Jogar Metal Max 3 com o mod UPGRADED'),
 }

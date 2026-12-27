@@ -1,4 +1,4 @@
-﻿Metal Max 3 Upgraded v1.0.0
+﻿Metal Max 3 Upgraded v1.1.0
 Mod de jogabilidade não oficial (Nintendo DS)
 Kernell Tozi - 2026
 
@@ -31,6 +31,13 @@ CONTROLES NOVOS
   Segurar L ....... turbo, nas lutas e nas caixas de texto
   R, na luta ...... liga ou desliga a velocidade 3x
   L e R ........... mudam o alcance, na mira de armas com alcance variável
+
+
+PARA ATUALIZAR DE UMA VERSÃO ANTERIOR
+  1. Mova ou renomeie o atalho antigo e a pasta antiga. Não apague a pasta: seu
+     save está nela.
+  2. Instale a versão nova.
+  3. Copie o arquivo .sav da pasta antiga para esta.
 
 
 SEUS SAVES

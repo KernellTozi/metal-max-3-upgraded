@@ -33,6 +33,13 @@ CONTROLES NOVOS
   L e R ........... mudam o alcance, na mira de armas com alcance variável
 
 
+PARA ATUALIZAR DE UMA VERSÃO ANTERIOR
+  1. Mova ou renomeie o atalho antigo e a pasta antiga. Não apague a pasta: seu
+     save está nela.
+  2. Instale a versão nova.
+  3. Copie o arquivo .sav da pasta antiga para esta.
+
+
 SEUS SAVES
   O melonDS guarda o progresso num arquivo .sav com o mesmo nome do jogo, nesta
   pasta. Faça uma cópia dele antes de trocar de versão ou de apagar a pasta.

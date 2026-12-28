@@ -1,4 +1,4 @@
-﻿Metal Max 3 Upgraded v1.1.0
+﻿Metal Max 3 Upgraded v1.1.1
 Mod de jogabilidade não oficial (Nintendo DS)
 Kernell Tozi - 2026
 
@@ -34,10 +34,14 @@ CONTROLES NOVOS
 
 
 PARA ATUALIZAR DE UMA VERSÃO ANTERIOR
-  1. Mova ou renomeie o atalho antigo e a pasta antiga. Não apague a pasta: seu
-     save está nela.
-  2. Instale a versão nova.
-  3. Copie o arquivo .sav da pasta antiga para esta.
+  1. Salve dentro do jogo e feche o emulador.
+  2. Abra o instalador novo e clique em Atualizar o jogo instalado. Depois,
+     escolha a sua ROM sem o mod e esta pasta.
+  3. Clique em Atualizar. Só o jogo e este texto mudam: o save, as teclas, o
+     melonDS e o atalho ficam. Uma cópia do save, com "backup" no nome, fica ao
+     lado dele.
+  Depois de atualizar, continue pelo save do próprio jogo. Um save state do
+  emulador, feito na versão anterior, pode travar.
 
 
 SEUS SAVES

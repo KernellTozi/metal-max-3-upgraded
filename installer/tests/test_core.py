@@ -1,15 +1,21 @@
 """Testes com arquivos pequenos inventados: python -m unittest discover -s tests (dentro da pasta do instalador)."""
+import ctypes
 from hashlib import sha256
 from io import BytesIO
 import json
+from os import environ
 from pathlib import Path
 from random import Random
 import re
+from shutil import copyfile
 from string import Formatter
+from stat import S_IREAD, S_IWRITE
+from subprocess import DEVNULL, Popen, run
 from tempfile import TemporaryDirectory
 from time import monotonic, sleep
 import sys
 import unittest
+from unittest import mock as mock_module
 from unittest.mock import patch as mock
 from urllib.error import URLError
 from zipfile import ZipFile
@@ -19,7 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from upgraded_installer import core, gui, melonds  # noqa: E402
 from upgraded_installer.patch import apply  # noqa: E402
-from upgraded_installer.textos import LANGUAGES, TEXTS, Problem, say  # noqa: E402
+from upgraded_installer.textos import LANGUAGES, NEWS, TEXTS, Problem, say  # noqa: E402
 
 
 def number(value):
@@ -54,6 +60,11 @@ DELTA = bps(SOURCE, TARGET, [('igual', 300), ('novo', b'PT-BR'), ('origem', 4000
 ROMS = {'JP': SOURCE, 'ENG': HEADER + Random(4).randbytes(5000), 'BR': HEADER + Random(5).randbytes(4900)}
 MODS = {'JP': TARGET, 'ENG': ROMS['ENG'] + b'mod en', 'BR': ROMS['BR'] + b'mod br'}
 DELTAS = {'JP': DELTA, **{v: bps(ROMS[v], MODS[v], [('igual', len(ROMS[v])), ('novo', MODS[v][-6:])]) for v in ('ENG', 'BR')}}
+
+
+CreateFile = ctypes.windll.kernel32.CreateFileW
+CreateFile.restype = ctypes.c_void_p
+ctypes.windll.kernel32.CloseHandle.argtypes = [ctypes.c_void_p]
 
 
 class PatchTests(unittest.TestCase):
@@ -179,13 +190,14 @@ class InstallTests(unittest.TestCase):
             self.refuses(key)
 
     def test_older_versions_are_recognized(self):
-        for key in ('bad_old_br', 'bad_modded'):
-            old = HEADER + key.encode() * 40                 # tamanho diferente de todas as versões atuais
-            self.rom.write_bytes(old)
-            self.refuses('bad_version')
-            with mock.dict(core.OLD, {sha256(old).hexdigest(): key}):
-                self.refuses(key)
-        self.assertEqual({k for k in core.OLD.values()}, {'bad_old_br', 'bad_modded'})
+        old = HEADER + b'antiga' * 40                        # tamanho diferente de todas as versões atuais
+        self.rom.write_bytes(old)
+        digest = sha256(old).hexdigest()
+        self.refuses('bad_version')
+        with mock.dict(core.RELEASES, {digest: ('0.9.0', 'JP')}):
+            self.refuses('bad_modded')
+        with mock.object(core, 'OLD_BR', {digest}):
+            self.refuses('bad_old_br')
 
     def test_wrong_kind_and_missing(self):
         self.rom = self.rom.rename(self.root / 'rom.zip')
@@ -244,6 +256,227 @@ class InstallTests(unittest.TestCase):
         with mock.object(core, 'detect', swap):
             self.fails('bad_moved', self.install)
         self.assertFalse(self.out.exists())
+
+
+class UpdateTests(unittest.TestCase):
+    """Uma instalação 0.9.0 inventada, com save, emulador e configuração, atualizada para a versão do pacote."""
+    fails = InstallTests.fails
+    SAVE = b'progresso' * 900
+
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.package, self.out = self.root / 'pacote', self.root / 'Pasta que a pessoa renomeou'
+        self.key = write_package(self.package)
+        self.manifest = json.loads((self.package / 'manifesto.json').read_bytes())
+        self.rom = self.root / 'rom.nds'
+        self.known = {}
+        patcher = mock.dict(core.RELEASES, self.known)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.version('JP')
+
+    def version(self, version):
+        """Refaz a pasta com o jogo antigo da versão."""
+        self.game = self.out / core.game_name(version)
+        old = HEADER + b'antigo ' + version.encode()
+        core.RELEASES[sha256(old).hexdigest()] = ('0.9.0', version)
+        for name, data in ((self.game.name, old), (self.game.with_suffix('.sav').name, self.SAVE), ('README.txt', b'velho'), ('minhas notas.txt', b'n'),
+                           ('licenses/x.txt', b'velha'), ('melonDS/melonDS.exe', b'exe'), ('melonDS/portable/melonDS.toml', b'teclas dele')):
+            (self.out / name).parent.mkdir(parents=True, exist_ok=True)
+            (self.out / name).write_bytes(data)
+        self.rom.write_bytes(ROMS[version])
+
+    def files(self):
+        return {str(p.relative_to(self.out)): p.read_bytes() for p in self.out.rglob('*') if p.is_file()}
+
+    def update(self, **options):
+        return core.update(self.package, self.rom, self.out, expected=self.key, **options)
+
+    def unchanged(self, key, **options):
+        before = self.files()
+        self.fails(key, self.update, **options)
+        self.assertEqual(self.files(), before)
+
+    def test_replaces_only_the_game_and_keeps_the_save(self):
+        for version in ROMS:
+            with self.subTest(version):
+                self.version(version)
+                before = self.files()
+                self.assertEqual(core.inspect(self.out, self.manifest), '0.9.0')
+                game, exe, backup = self.update(language='pt')
+                self.assertEqual((game, exe), (self.game, self.out / 'melonDS/melonDS.exe'))
+                after = self.files()
+                self.assertEqual(after.pop(backup.name), self.SAVE)
+                changed = {game.name: MODS[version], 'README.txt': b'pt', 'licenses\\x.txt': b'x'}
+                self.assertEqual(after, before | changed)
+                self.assertEqual(self.rom.read_bytes(), ROMS[version])
+                self.assertEqual(core.inspect(self.out, self.manifest), core.CURRENT)
+                for path in self.out.glob('*.*'):            # só uma versão por pasta
+                    path.unlink()
+
+    def test_without_save_or_emulator(self):
+        self.game.with_suffix('.sav').unlink()
+        (self.out / 'melonDS/melonDS.exe').unlink()
+        self.assertEqual(self.update()[1:], (None, None))
+
+    def test_backup_never_replaces_another_file(self):
+        with mock.object(core, 'strftime', lambda _: 'agora'):
+            other = self.out / f'{self.game.stem} (backup agora).sav'
+            other.write_bytes(b'outra')
+            before = self.files()
+            with self.assertRaises(FileExistsError):
+                self.update()
+            self.assertEqual(self.files(), before)
+
+    def test_unknown_current_and_missing_games_are_not_touched(self):
+        self.rom.write_bytes(ROMS['ENG'])
+        self.unchanged('update_other')
+        self.rom.write_bytes(self.game.read_bytes())
+        self.unchanged('bad_modded')
+        self.rom.write_bytes(SOURCE)
+        for data, found in ((MODS['JP'], core.CURRENT), (b'outro jogo', core.UNKNOWN)):
+            self.game.write_bytes(data)
+            self.assertEqual(core.inspect(self.out, self.manifest), found)
+            self.unchanged('other_game')
+        self.game.unlink()
+        self.assertIsNone(core.inspect(self.out, self.manifest))
+        self.unchanged('other_game')
+
+    def test_a_game_with_the_name_of_another_version_is_unknown(self):
+        self.game.rename(self.out / core.game_name('BR'))
+        self.assertEqual(core.inspect(self.out, self.manifest), core.UNKNOWN)
+
+    def test_damaged_package_and_no_space(self):
+        with mock.object(core, 'disk_usage') as usage:
+            usage.return_value.free = 1
+            self.unchanged('no_space')
+        (self.package / 'JP.bps').write_bytes(b'x')
+        self.unchanged('damaged')
+
+    def test_cancel_at_any_moment(self):
+        calls = 0
+
+        def count():
+            nonlocal calls
+            calls += 1
+            return False
+        before = self.files()
+        self.update(cancelled=count)
+        self.assertGreater(calls, 5)
+        for path in self.out.glob('*backup*'):
+            path.unlink()
+        self.version('JP')
+        self.assertEqual(self.files(), before)
+        for stop in range(1, calls + 1):
+            left = stop
+
+            def cancelled():
+                nonlocal left
+                left -= 1
+                return left <= 0
+            with self.assertRaises(core.Cancelled):
+                self.update(cancelled=cancelled)
+            self.assertEqual(self.files(), before)
+
+    def test_failure_in_any_exchange_keeps_the_old_game_and_the_save(self):
+        old = self.game.read_bytes()
+        for turn in range(3):
+            left, real = turn, core.replace
+
+            def broken(source, target):
+                nonlocal left
+                if not left:
+                    raise PermissionError('em uso')
+                left -= 1
+                real(source, target)
+            with mock.object(core, 'replace', broken), self.assertRaises(PermissionError):
+                self.update()
+            self.assertEqual((self.game.read_bytes(), self.game.with_suffix('.sav').read_bytes()), (old, self.SAVE))
+            self.assertEqual(list(self.out.glob('.mm3-*')), [])
+            self.assertEqual(core.inspect(self.out, self.manifest), '0.9.0')
+            for path in self.out.glob('*backup*'):           # cada tentativa guarda a sua cópia, com a hora no nome
+                self.assertEqual(path.read_bytes(), self.SAVE)
+                path.unlink()
+        self.update()
+        self.assertEqual(self.game.read_bytes(), TARGET)
+
+    def test_read_only_files_do_not_stop_the_update(self):
+        for path in (self.game, self.game.with_suffix('.sav'), self.out / 'README.txt', self.out / 'melonDS/melonDS.exe'):
+            path.chmod(S_IREAD)
+            self.addCleanup(lambda path=path: path.chmod(S_IREAD | S_IWRITE))
+        backup = self.update()[2]
+        backup.chmod(S_IREAD | S_IWRITE)
+        self.assertEqual((self.game.read_bytes(), backup.read_bytes()), (TARGET, self.SAVE))
+
+    def test_new_files_keep_the_permissions_of_the_folder(self):
+        run(['icacls', self.out, '/grant', '*S-1-5-32-545:(OI)(CI)M'], check=True, stdout=DEVNULL)      # grupo Usuários
+        backup = self.update()[2]
+        for path in (self.game, backup, self.out / 'README.txt'):
+            listed = run(['icacls', path, '/findsid', '*S-1-5-32-545'], check=True, capture_output=True).stdout
+            self.assertIn(path.name.encode('ascii'), listed)
+
+    def test_cleaning_problem_is_not_an_update_failure(self):
+        real = core.replace
+
+        def hold(source, target):                            # um antivírus abre o rascunho logo antes do fim
+            real(source, target)
+            if target == self.game.resolve():
+                held = (source.parent / 'preso').open('xb')
+                self.addCleanup(held.close)
+        with mock.object(core, 'replace', hold):
+            self.update()
+        self.assertEqual((self.game.read_bytes(), self.game.with_suffix('.sav').read_bytes()), (TARGET, self.SAVE))
+
+    def test_locked_game_is_not_called_unknown(self):
+        handle = CreateFile(str(self.game), 0x80000000, 0, None, 3, 0, None)     # leitura, sem compartilhar com ninguém
+        try:
+            self.assertEqual(core.inspect(self.out, self.manifest), core.UNREADABLE)
+            self.fails('busy_game', self.update)
+        finally:
+            ctypes.windll.kernel32.CloseHandle(handle)
+        self.update()
+
+    def test_open_emulator_is_noticed_before_and_during(self):
+        program = self.out / 'melonDS/melonDS.exe'
+        copyfile(Path(environ['SystemRoot']) / 'System32/PING.EXE', program)
+        before = self.files()
+        with Popen([program, '-n', '60', '127.0.0.1'], stdout=DEVNULL) as process:
+            try:
+                self.fails('emulator_open', self.update)
+                self.assertEqual({k: v for k, v in self.files().items()}, before)
+            finally:
+                process.kill()
+        calls = iter((None, Problem('emulator_open')))
+        with mock.object(core, 'check_closed', mock_module.Mock(side_effect=calls)):
+            self.unchanged('emulator_open')
+        self.update()
+
+
+class PublishedTests(unittest.TestCase):
+    """O pacote de verdade, quando ele está na pasta: a versão publicada precisa estar na lista, para a próxima saber atualizá-la."""
+
+    def test_package_version_is_known_and_has_news(self):
+        self.assertEqual(next(iter(NEWS)), gui.VERSION)
+        path = ROOT / 'pacote/manifesto.json'
+        if not path.is_file():
+            self.skipTest('sem pacote')
+        manifest = json.loads(path.read_bytes())
+        self.assertEqual(manifest['versao'], gui.VERSION)
+        for version, card in manifest['versoes'].items():
+            self.assertEqual(core.RELEASES[card['resultado']['sha256']], (gui.VERSION, version))
+        self.assertEqual({release for release, _ in core.RELEASES.values()}, set(NEWS))
+        self.assertEqual(len(core.RELEASES), 3 * len(NEWS))
+
+    def test_news_have_the_three_languages(self):
+        japanese = re.compile('[\u3040-\u30ff\u4e00-\u9fff]')
+        for items in NEWS.values():
+            for en, ja, pt in items:
+                self.assertIsNone(japanese.search(en + pt))
+                self.assertTrue(japanese.search(ja))
+                self.assertIsNone(re.search('[ãõçáéíóúâêôà]', en, re.I))
+                self.assertNotEqual(en, pt)
 
 
 class FullTests(InstallTests):
@@ -336,9 +569,15 @@ class WindowTests(unittest.TestCase):
         self.root = gui.new_root()
         self.root.deiconify = lambda: None
         self.addCleanup(self.finish)
-        read, install = core.read_package, core.install
-        for name, value in (('read_package', lambda folder: read(folder, key)), ('install', lambda *a, **k: install(*a, expected=key, **k))):
+        read, install, update = core.read_package, core.install, core.update
+        for name, value in (('read_package', lambda folder: read(folder, key)), ('install', lambda *a, **k: install(*a, expected=key, **k)),
+                            ('update', lambda *a, **k: update(*a, expected=key, **k))):
             patcher = mock.object(gui, name, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        for target, name, value in ((core.melonds, 'request', mock_module.Mock(side_effect=AssertionError('teste foi à rede'))),
+                                    (core.windows, 'desktop_path', mock_module.Mock(side_effect=AssertionError('teste foi à área de trabalho')))):
+            patcher = mock.object(target, name, value)
             patcher.start()
             self.addCleanup(patcher.stop)
         self.app = gui.Window(self.root, self.package)
@@ -356,11 +595,14 @@ class WindowTests(unittest.TestCase):
             self.root.update()
             sleep(0.01)
 
+    def settle(self):
+        self.wait(lambda: gui.CHECKING not in (self.app.validation, self.app.found))
+
     def give(self, data, name='x.nds'):
         path = self.dir / name
         path.write_bytes(data)
         self.app.select_rom(path)
-        self.wait(lambda: self.app.validation != 'checking')
+        self.settle()
 
     def texts(self):
         """Todo texto visível da janela, com o título."""
@@ -435,6 +677,153 @@ class WindowTests(unittest.TestCase):
         self.assertEqual(self.app.status.cget('text'), say('pt', 'net_offline') + ' ' + say('pt', 'resume_hint'))
         self.assertEqual(self.app.go.cget('text'), say('pt', 'go_resume'))
         self.assertTrue(self.app.go.instate(['!disabled']))
+
+    def old_install(self, folder, version='JP', data=b'antigo'):
+        folder.mkdir()
+        (folder / core.game_name(version)).write_bytes(data)
+        (folder / core.game_name(version)).with_suffix('.sav').write_bytes(b'save')
+        patcher = mock.dict(core.RELEASES, {sha256(b'antigo').hexdigest(): ('0.9.0', version)})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def state(self):
+        self.root.update()
+        return self.app.status.cget('text'), self.app.go.cget('text'), self.app.go.instate(['!disabled'])
+
+    def test_updates_the_chosen_folder(self):
+        folder = self.dir / 'Meu jogo'
+        self.old_install(folder)
+        self.app.language.set('pt')
+        self.app.select_folder(folder)
+        self.settle()
+        self.assertEqual(self.state(), (say('pt', 'update_rom', old='0.9.0', new=gui.VERSION), 'Atualizar', False))
+        self.assertTrue(all(w.instate(['disabled']) for w in self.app.modes))
+        self.give(ROMS['BR'])                                # a pasta escolhida fica; quem precisa mudar é a ROM
+        self.assertEqual(self.state(), (say('pt', 'update_other', label='JP'), 'Atualizar', False))
+        self.give(SOURCE)
+        self.assertEqual(self.app.destination.get(), str(folder))
+        self.assertEqual(self.state(), (say('pt', 'update_ready', old='0.9.0', new=gui.VERSION), 'Atualizar', True))
+        self.app.start()
+        self.wait(lambda: not self.app.running)
+        self.assertEqual(self.state(), (say('pt', 'done_update') + ' ' + say('pt', 'done_backup'), say('pt', 'go_done'), True))
+        self.assertEqual((folder / core.game_name('JP')).read_bytes(), TARGET)
+        self.assertEqual([p.read_bytes() for p in folder.glob('*.sav')], [b'save'] * 2)
+
+    def test_the_usual_folder_is_recognized_after_the_rom(self):
+        self.old_install(self.dir / core.folder_name('BR'), 'BR')
+        self.give(ROMS['BR'])
+        self.assertEqual(self.state(), (say('en', 'update_ready', old='0.9.0', new=gui.VERSION), 'Update', True))
+        self.give(SOURCE)                                    # outra versão: outra pasta, instalação nova
+        self.assertEqual((self.app.destination.get(), self.app.task.get()), (str(self.dir / core.folder_name('JP')), 'install'))
+        self.assertEqual(self.state(), (say('en', 'ready'), 'Install', True))
+        self.assertTrue(all(w.instate(['!disabled']) for w in self.app.modes))
+
+    def test_failed_update_says_what_is_left(self):
+        folder = self.dir / 'Meu jogo'
+        self.old_install(folder)
+        self.app.select_folder(folder)
+        self.give(SOURCE)
+        with mock.object(core, 'check_closed', mock_module.Mock(side_effect=Problem('emulator_open'))):
+            self.app.start()
+            self.wait(lambda: not self.app.running)
+        self.assertEqual(self.state(), (say('en', 'emulator_open') + ' ' + say('en', 'update_kept'), 'Update', True))
+        self.app.start()                                     # fechou o emulador e tentou de novo
+        self.wait(lambda: not self.app.running)
+        self.assertTrue(self.app.result)
+
+    def test_folder_that_vanishes_does_not_freeze_the_window(self):
+        folder = self.dir / 'Meu jogo'
+        self.old_install(folder)
+        self.app.select_folder(folder)
+        self.settle()
+        folder.rename(self.dir / 'outro lugar')
+        self.give(SOURCE)
+        self.assertEqual(self.state()[1:], ('Install', True))
+        self.app.mode.set('rom')
+        self.app.start()
+        self.wait(lambda: not self.app.running)
+        self.assertTrue(self.app.result)
+
+    def test_error_in_an_event_does_not_stop_the_window(self):
+        with mock.object(self.app, 'update_validation', mock_module.Mock(side_effect=KeyError)), mock.object(
+                self.root, 'report_callback_exception', lambda *a: None):
+            self.app.events.put(('validation', (self.app.token, 'valid', 'JP')))
+            self.wait(self.app.events.empty)
+        self.give(SOURCE)
+        self.assertEqual(self.app.validation, 'valid')
+
+    def pick(self, task):
+        self.app.tasks[task].invoke()
+        self.settle()
+
+    def test_the_two_choices_dress_the_window(self):
+        app = self.app
+        self.assertEqual((app.task.get(), [c.winfo_manager() for c in app.cards.values()]), ('install', ['pack', '']))
+        self.pick('update')
+        self.assertEqual([c.winfo_manager() for c in app.cards.values()], ['', 'pack'])
+        for language in LANGUAGES:
+            app.language.set(language)
+            self.assertEqual(self.state(), (say(language, 'update_pick'), say(language, 'go_update'), False))
+            self.assertIn(say(language, 'update_folder'), self.texts())
+            self.assertNotIn(say(language, 'folder_help'), self.texts())
+        self.give(SOURCE)                                    # sem jogo instalado, a ROM não inventa uma pasta
+        self.assertEqual((app.destination.get(), self.state()[2]), ('', False))
+        app.select_folder(self.dir)
+        self.assertEqual(self.state(), (say('pt', 'update_empty'), 'Atualizar', False))
+        self.pick('install')
+        self.assertEqual(app.destination.get(), str(self.dir / core.folder_name('JP')))
+        self.assertEqual(self.state(), (say('pt', 'ready'), 'Instalar', True))
+
+    def test_update_choice_finds_the_game(self):
+        folder = self.dir / core.folder_name('BR')
+        self.old_install(folder, 'BR')
+        self.pick('update')                                  # na pasta de costume, sozinho
+        self.assertEqual(self.app.destination.get(), str(folder))
+        self.assertEqual(self.state(), (say('en', 'update_rom', old='0.9.0', new=gui.VERSION), 'Update', False))
+        self.app.select_folder(self.dir)                     # e escolhendo a pasta de fora
+        self.settle()
+        self.assertEqual(self.app.destination.get(), str(folder))
+        self.give(SOURCE)                                    # a escolha da pessoa não volta sozinha para instalar
+        self.assertEqual(self.state(), (say('en', 'update_other', label='PT-BR'), 'Update', False))
+        self.give(ROMS['BR'])
+        self.assertEqual(self.state()[1:], ('Update', True))
+        self.pick('install')
+        self.assertEqual(self.state(), (say('en', 'install_old', old='0.9.0'), 'Install', False))
+        self.pick('update')
+        self.app.start()
+        self.assertTrue(all(b.cget('state') == 'disabled' for b in self.app.tasks.values()))
+        self.wait(lambda: not self.app.running)
+        self.assertEqual((folder / core.game_name('BR')).read_bytes(), MODS['BR'])
+
+    def test_update_choice_with_a_current_or_unknown_game(self):
+        folder = self.dir / 'Meu jogo'
+        self.old_install(folder, data=TARGET)
+        self.pick('update')
+        self.app.select_folder(folder)
+        self.give(SOURCE)
+        self.assertEqual(self.state(), (say('en', 'update_current', new=gui.VERSION), 'Update', False))
+        (folder / core.game_name('JP')).write_bytes(b'modificado')
+        self.app.select_folder(folder)
+        self.settle()
+        self.assertEqual(self.state(), (say('en', 'update_unknown'), 'Update', False))
+
+    def test_unknown_game_is_refused(self):
+        folder = self.dir / 'Meu jogo'
+        self.old_install(folder, data=b'modificado')
+        self.app.select_folder(folder)
+        self.settle()
+        self.assertEqual(self.state(), (say('en', 'other_game'), 'Install', False))
+
+    def test_news_window_lists_every_version_in_the_language(self):
+        for i, language in enumerate(LANGUAGES):
+            self.app.language.set(language)
+            popup = self.app.show_news()
+            text = next(w for frame in popup.winfo_children() for w in frame.winfo_children() if isinstance(w, gui.tk.Text))
+            expected = [line for version, items in NEWS.items() for line in
+                        (say(language, 'news_version', version=version), *(f'•  {item[i]}' for item in items))]
+            self.assertEqual(text.get('1.0', 'end').strip().split('\n'), expected)
+            self.assertEqual(popup.title(), say(language, 'news_title'))
+            popup.destroy()
 
 
 if __name__ == '__main__':

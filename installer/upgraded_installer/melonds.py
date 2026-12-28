@@ -4,7 +4,6 @@ from hashlib import sha256
 from http.client import HTTPException
 from pathlib import Path
 from struct import pack
-from tempfile import TemporaryDirectory
 from urllib.error import URLError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, build_opener
@@ -12,6 +11,7 @@ from zipfile import BadZipFile, ZipFile
 
 from .patch import BLOCK, noop
 from .textos import Problem
+from .windows import scratch_folder
 
 TAG = '1.1'
 URL = f'https://github.com/melonDS-emu/melonDS/releases/download/{TAG}/melonDS-{TAG}-windows-x86_64.zip'
@@ -94,7 +94,7 @@ def copy_checked(source, output, size, expected, check, progress=noop):
 def fetch_portable(destination, check=noop, progress=noop, emit=noop):
     """Cria destination com o emulador e um perfil só dele. Não toca em nenhum melonDS que a pessoa já tenha."""
     try:
-        with TemporaryDirectory(dir=destination.parent, prefix='.mm3-melonds-') as scratch:
+        with scratch_folder(destination.parent, '.mm3-melonds-') as scratch:
             package, stage = Path(scratch) / 'pacote.zip', Path(scratch) / 'melonDS'
             emit('step_download')
             with request() as response, package.open('xb') as output:

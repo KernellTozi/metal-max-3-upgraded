@@ -11,7 +11,7 @@ The result is read back and checked before it appears in the destination folder.
 
 ## Building
 
-You need 64-bit Windows and Python 3.13 with Tcl/Tk. The `pacote/` folder here lacks only the three `.bps` files: download them from the [release](https://github.com/KernellTozi/metal-max-3-upgraded/releases/tag/v1.0.0) and put them in it.
+You need 64-bit Windows and Python 3.13 with Tcl/Tk. The `pacote/` folder here lacks only the three `.bps` files: download them from the [release](https://github.com/KernellTozi/metal-max-3-upgraded/releases/latest) and put them in it.
 
 ```powershell
 python -m venv .venv

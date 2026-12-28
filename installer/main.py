@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 from time import monotonic, sleep
 
-from upgraded_installer.core import Cancelled, detect, install, read_package
+from upgraded_installer.core import Cancelled, detect, install, read_package, update
 from upgraded_installer.textos import LANGUAGES
 
 
@@ -23,10 +23,10 @@ def diagnose_interface(package, args):
         if args.rom:
             app.select_rom(args.rom)
         deadline = monotonic() + 60
-        while app.validation == 'checking' and monotonic() < deadline:
+        while 'checking' in (app.validation, app.found) and monotonic() < deadline:
             root.update()
             sleep(0.04)
-        report = {'fontes': app.families, 'validacao': app.validation, 'versao': app.version, 'idiomas': {}}
+        report = {'fontes': app.families, 'validacao': app.validation, 'versao': app.version, 'pasta': app.found, 'idiomas': {}}
         for language in LANGUAGES:
             app.language.set(language)
             root.update()
@@ -41,7 +41,7 @@ def diagnose_interface(package, args):
 
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument('--diagnostico', choices=('interface', 'detectar', 'instalar', 'retomar'))
+    parser.add_argument('--diagnostico', choices=('interface', 'detectar', 'instalar', 'retomar', 'atualizar'))
     parser.add_argument('--modo', choices=('rom', 'full'))
     parser.add_argument('--idioma', choices=tuple(LANGUAGES), default='en')
     for name in ('rom', 'saida', 'relatorio', 'desktop', 'pacotes'):
@@ -63,9 +63,13 @@ def main():
                 if not args.saida or not (resume or args.rom):
                     raise ValueError('Informe o destino e, para uma nova instalação, a ROM.')
                 steps = report['etapas'] = []
-                result = install(package, args.rom, args.saida, full=args.modo == 'full', resume=resume, desktop=args.desktop,
-                                 language=args.idioma, emit=steps.append)
-                report['jogo'], report['melonds'], report['atalho'] = (str(p) if p else None for p in result)
+                if args.diagnostico == 'atualizar':
+                    result = update(package, args.rom, args.saida, language=args.idioma, emit=steps.append)
+                else:
+                    result = install(package, args.rom, args.saida, full=args.modo == 'full', resume=resume, desktop=args.desktop,
+                                     language=args.idioma, emit=steps.append)
+                last = 'copia_do_save' if args.diagnostico == 'atualizar' else 'atalho'
+                report['jogo'], report['melonds'], report[last] = (str(p) if p else None for p in result)
         except (ValueError, OSError, Cancelled) as exc:
             report.update(ok=False, erro=str(exc), chave=getattr(exc, 'key', type(exc).__name__))
         else:

@@ -11,13 +11,20 @@ import webbrowser
 
 from . import VERSION
 from .appearance import BG, BLUE, BORDER, ERROR, MUTED, NAVY, OK, TEAL, WHITE, work_area
-from .core import ASSETS, EXTENSIONS, LABELS, Cancelled, detect, folder_name, install, installed, read_package
-from .textos import LANGUAGES, Problem, say
+from .core import (ASSETS, CURRENT, EXTENSIONS, LABELS, UNKNOWN, UNREADABLE, Cancelled, detect, folder_name, inspect, install, installed, read_package,
+                   update)
+from .textos import LANGUAGES, NEWS, Problem, say
 from .windows import launch
 
 MELONDS_SITE = 'https://melonds.kuribo64.net/'
 FAMILIES = {'ja': ('Yu Gothic UI', 'Meiryo UI', 'MS UI Gothic', 'Segoe UI')}    # a Cabin não tem letras japonesas; estas são do Windows
 LATIN = 'Cabin', 'Segoe UI'
+CHECKING = 'checking'                                        # a pasta ainda está sendo olhada; soma-se às respostas de inspect()
+
+
+def older(found):
+    """A pasta tem uma versão anterior, que dá para atualizar?"""
+    return found not in (None, CHECKING, CURRENT, UNKNOWN, UNREADABLE)
 
 
 def new_root():
@@ -43,15 +50,17 @@ class Window:
     def __init__(self, root, package_dir):
         root.withdraw()
         self.root, self.package_dir = root, package_dir
-        self.events, self.cancel, self.token = Queue(), Event(), Event()
-        self.running = self.closing = self.resume = self.fitted = False
-        self.result = self.validation = self.version = self.manifest = None
+        self.events, self.cancel, self.token, self.place = Queue(), Event(), Event(), Event()
+        self.running = self.closing = self.fitted = self.picked = self.auto = False
+        self.result = self.validation = self.version = self.manifest = self.found = None
+        self.action = 'install'                               # ou 'resume' e 'update', conforme o que já está na pasta
         self.base = Path.home()
+        self.task = tk.StringVar(value='install')             # a escolha do alto da janela: 'install' ou 'update'
         self.language = tk.StringVar(value='en')
         self.rom = tk.StringVar()
         self.destination = tk.StringVar(value=str(self.base / folder_name()))
         self.mode = tk.StringVar(value='full')
-        self.controls, self.labels, self.wraps, self.fonts = [], [], [], {}
+        self.controls, self.modes, self.labels, self.swaps, self.wraps, self.fonts = [], [], [], [], [], {}
         self.status_text, self.note_text, self.percent = ('start', {}), None, None
         installed_fonts = set(font.families(root))
         self.families = {language: next(f for f in (*FAMILIES.get(language, LATIN), 'TkDefaultFont')
@@ -72,8 +81,11 @@ class Window:
         content = self.content(page)
         self.language.trace_add('write', lambda *_: self.translate())
         self.mode.trace_add('write', lambda *_: self.changed())
+        self.task.trace_add('write', lambda *_: self.dress())
         self.fit(header, footer, content)
+        self.destination.trace_add('write', lambda *_: self.look())
         self.translate()
+        self.look()
         root.after(50, self.poll)
         root.deiconify()
 
@@ -95,6 +107,7 @@ class Window:
         style.map('Primary.TButton', background=[('disabled', '#DFE9F2'), ('active', BLUE), ('pressed', BLUE)],
                   foreground=[('disabled', MUTED)], bordercolor=[('focus', TEAL)])
         style.configure('Info.TButton', padding=(11, 6), font=self.font(10, True), foreground=BLUE)
+        style.map('TRadiobutton', background=[('disabled', WHITE)], foreground=[('disabled', BORDER)])
         style.configure('Horizontal.TProgressbar', background=TEAL, troughcolor='#DFE9F2')
         style.configure('TEntry', fieldbackground=WHITE)
         style.map('TEntry', fieldbackground=[('readonly', WHITE)])
@@ -169,32 +182,50 @@ class Window:
         info.pack(fill='x', pady=(0, 8))
         for topic in ('mod', 'roms', 'melonds'):
             self.button(info, topic + '_title', lambda topic=topic: self.show_topic(topic), 'Info.TButton').pack(side='left', padx=(0, 7))
+        self.button(info, 'news_title', self.show_news, 'Info.TButton').pack(side='left')
+
+        tasks = tk.Frame(content, bg=BG)
+        tasks.pack(fill='x', pady=(0, 7))
+        self.tasks = {}
+        for column, (value, key) in enumerate((('install', 'task_install'), ('update', 'task_update'))):
+            edge = tk.Frame(tasks, bg=BORDER, padx=1, pady=1)
+            button = tk.Radiobutton(edge, value=value, variable=self.task, command=self.choose_task, indicatoron=False, bd=0, pady=8,
+                                    font=self.font(11, True), relief='flat', offrelief='flat', overrelief='flat', bg=WHITE, activebackground='#DFE9F2',
+                                    selectcolor=BLUE, highlightthickness=1, highlightbackground=BORDER, highlightcolor=TEAL, cursor='hand2')
+            tasks.columnconfigure(column, weight=1, uniform='task')
+            edge.grid(row=0, column=column, sticky='ew', padx=(4 * column, 3 * (1 - column)))
+            button.pack(fill='x')
+            self.labels.append((button, key, {}))
+            self.tasks[value] = button
 
         fields = tk.Frame(content, bg=WHITE, padx=12, pady=7, highlightbackground=BORDER, highlightthickness=1)
         fields.pack(fill='x')
-        head, section = self.field(fields, 'rom', 'rom_help', self.rom, self.choose_rom)
+        head, section = self.field(fields, 'rom', ('rom_help', 'update_rom_help'), self.rom, self.choose_rom)
         self.badge = self.label(head, 'badge_empty', 10, True, fg=MUTED)
         self.badge.pack(side='right')
         self.message = tk.Frame(section, bg=WHITE)
         self.more = self.button(self.message, 'more', lambda: self.show_topic('roms'))
         self.note = self.wrap(self.label(self.message, None, 9))
         self.note.pack(side='left', fill='x', expand=True, pady=(3, 0))
-        self.field(fields, 'folder', 'folder_help', self.destination, self.choose_folder)
+        self.field(fields, ('folder', 'update_folder'), ('folder_help', 'update_folder_help'), self.destination, self.choose_folder)
 
         modes = tk.Frame(content, bg=WHITE, padx=12, pady=6, highlightbackground=BORDER, highlightthickness=1)
-        modes.pack(fill='x', pady=(7, 0))
         for value, key in (('full', 'full'), ('rom', 'only')):
             widget = ttk.Radiobutton(modes, value=value, variable=self.mode)
             self.labels.append((widget, key, {}))
             widget.pack(anchor='w')
-            self.controls.append(widget)
+            self.modes.append(widget)
             self.wrap(self.label(modes, key + '_help', 9, fg=MUTED)).pack(fill='x', padx=(21, 0), pady=(0, 4))
+        about = tk.Frame(content, bg=WHITE, padx=12, pady=9, highlightbackground=BORDER, highlightthickness=1)
+        self.label(about, 'update_title', 11, True).pack(fill='x')
+        self.wrap(self.label(about, 'update_text', fg=MUTED)).pack(fill='x', pady=(2, 0))
+        self.cards = {'install': modes, 'update': about}
         return content
 
     def fit(self, header, footer, content):
         """Tamanho único, que serve aos três idiomas e ao aviso mais longo: a janela não muda ao trocar de bandeira."""
         left, top, right, bottom = work_area(self.root)
-        limit = right - left - 18
+        limit, status = right - left - 18, self.status_text
         width = height = 0
         for language in LANGUAGES:
             self.language.set(language)
@@ -202,13 +233,17 @@ class Window:
             width = max(width, min(limit, max(775, header.winfo_reqwidth() + 48, content.winfo_reqwidth() + 48)))
         for widget in self.wraps:                              # largura de texto de quando a janela abrir, com folga
             widget.configure(wraplength=width - 90)
-        for language in LANGUAGES:
+        for language, task in ((language, task) for language in LANGUAGES for task in self.cards):
             self.language.set(language)
+            self.task.set(task)
+            self.set_status('update_ready', old=VERSION, new=VERSION)    # a situação mais longa das comuns
             for version in LABELS:
                 self.show_note('found_' + version, NAVY)
                 self.root.update_idletasks()
                 height = max(height, header.winfo_reqheight() + footer.winfo_reqheight() + content.winfo_reqheight() + 28 + 10 + 8 + 6)
         self.show_note(None)
+        self.status_text = status
+        self.task.set('install')
         self.language.set('en')
         self.fitted = True
         height = min(bottom - top - 42, height)
@@ -225,7 +260,9 @@ class Window:
 
     def label(self, parent, key, size=10, bold=False, *, bg=WHITE, fg=NAVY, values=None, **options):
         widget = tk.Label(parent, bg=bg, fg=fg, font=self.font(size, bold), anchor='w', justify='left', **options)
-        if key:
+        if isinstance(key, tuple):                             # (ao instalar, ao atualizar)
+            self.swaps.append((widget, key))
+        elif key:
             self.labels.append((widget, key, values or {}))
         return widget
 
@@ -267,16 +304,31 @@ class Window:
         self.language_name.configure(text=LANGUAGES[language])
         for widget, key, values in self.labels:
             widget.configure(text=self.say(key, **values))
+        self.dress()
         self.show_badge()
         self.show_note(*self.note_text or (None,))
         self.show_status()
         self.refresh()
 
+    def dress(self):
+        """Veste a janela para a escolha do alto: instalar ou atualizar."""
+        task = self.task.get()
+        for value, button in self.tasks.items():
+            color = WHITE if value == task else BLUE
+            button.configure(fg=color, activeforeground=BLUE, disabledforeground=color if value == task else MUTED)
+        for widget, keys in self.swaps:
+            widget.configure(text=self.say(keys[task == 'update']))
+        for value, card in self.cards.items():
+            if value == task:
+                card.pack(fill='x', pady=(7, 0))
+            else:
+                card.pack_forget()
+
     def show_status(self):
         key, values = self.status_text
         text = self.say(key, **values)
-        if key != 'resume_hint' and values.get('hint'):
-            text += ' ' + self.say('resume_hint')
+        if values.get('hint'):
+            text += ' ' + self.say(values['hint'])
         self.status.configure(text=text if self.percent is None else f'{text} {self.percent}%')
 
     def set_status(self, key, percent=None, **values):
@@ -305,18 +357,50 @@ class Window:
             return None
         return self.show_info(self.say(topic + '_title'), self.say(topic + '_text', **values), MELONDS_SITE if topic == 'melonds' else None)
 
+    def show_news(self):
+        """O que mudou em cada versão, da mais nova para a primeira. Rola, porque a lista cresce a cada versão."""
+        def fill(popup):
+            frame = tk.Frame(popup, bg=WHITE)
+            frame.pack(fill='both', expand=True)
+            japanese = self.language.get() == 'ja'           # sem espaços entre as palavras: quebra em qualquer letra
+            text = tk.Text(frame, width=104 if japanese else 78, height=24, wrap='char' if japanese else 'word', bg=WHITE, fg=NAVY, font=self.font(), bd=0, highlightthickness=0,
+                           cursor='arrow', padx=2)
+            scroll = ttk.Scrollbar(frame, orient='vertical', command=text.yview)
+
+            def moved(first, last):                          # a barra só aparece quando a lista não cabe
+                scroll.set(first, last)
+                if text.winfo_height() > 1 and (float(first) > 0 or float(last) < 1):   # antes de a janela abrir, a medida não vale
+                    scroll.pack(side='right', fill='y', before=text)
+            text.configure(yscrollcommand=moved)
+            text.pack(side='left', fill='both', expand=True)
+            step = round(self.root.winfo_fpixels('1i') / 7)
+            text.tag_configure('version', font=self.font(12, True), foreground=BLUE, spacing1=step // 2, spacing3=step // 4)
+            text.tag_configure('item', lmargin2=font.Font(self.root, font=text.cget('font')).measure('•  '), spacing3=step // 5)
+            for version, items in NEWS.items():
+                text.insert('end', self.say('news_version', version=version) + '\n', 'version')
+                for item in items:
+                    text.insert('end', f'•  {item[tuple(LANGUAGES).index(self.language.get())]}\n', 'item')
+            text.delete('end-2c', 'end')
+            text.configure(state='disabled')
+            popup.bind('<MouseWheel>', lambda e: text.yview_scroll(-int(e.delta / 40), 'units') if e.widget is not text else None)
+        return self.popup(self.say('news_title'), fill)
+
     def show_info(self, title, text, site=None):
+        def fill(popup):
+            self.label(popup, None, text=text, wraplength=round(self.root.winfo_fpixels('1i') * 5.6)).pack(fill='both', expand=True)
+            if site:
+                ttk.Button(popup, text=site, command=lambda: webbrowser.open(site)).pack(anchor='w', pady=7)
+        return self.popup(title, fill)
+
+    def popup(self, title, fill):
         popup = tk.Toplevel(self.root)
         popup.withdraw()
         popup.title(title)
         popup.transient(self.root)
         popup.configure(bg=WHITE, padx=18, pady=13)
         popup.resizable(False, False)
-        wrap = round(self.root.winfo_fpixels('1i') * 5.6)
         self.label(popup, None, 14, True, text=title).pack(fill='x', pady=(0, 8))
-        self.label(popup, None, text=text, wraplength=wrap).pack(fill='both', expand=True)
-        if site:
-            ttk.Button(popup, text=site, command=lambda: webbrowser.open(site)).pack(anchor='w', pady=7)
+        fill(popup)
         close = ttk.Button(popup, text=self.say('close'), command=popup.destroy)
         close.pack(anchor='e', pady=(8, 0))
         popup.bind('<Escape>', lambda _: popup.destroy())
@@ -334,18 +418,83 @@ class Window:
     # ---- escolhas
 
     def choose_folder(self):
-        path = filedialog.askdirectory(parent=self.root, mustexist=True, title=self.say('folder'))
+        path = filedialog.askdirectory(parent=self.root, mustexist=True, title=self.say('update_folder' if self.task.get() == 'update' else 'folder'))
         if path:
             self.select_folder(Path(path))
 
-    def select_folder(self, folder):
-        if installed(folder):
-            self.base = folder.parent
-            self.destination.set(str(folder))
-        else:
-            self.base = folder
-            self.destination.set(str(folder / folder_name(self.version)))
+    def choose_task(self):
+        """Clique numa das duas escolhas do alto."""
+        self.auto = False
+        here = self.target()
+        if not here or not installed(here):
+            self.picked = False
+            if self.task.get() == 'install':
+                self.destination.set(str(self.base / folder_name(self.version)))
+            else:
+                self.destination.set(str(self.usual(self.base) or ''))
         self.changed()
+
+    def usual(self, base):
+        """A pasta do jogo dentro de base, com o nome que o instalador dá, ou None."""
+        return next((base / folder_name(v) for v in ([self.version] if self.version else LABELS) if installed(base / folder_name(v))), None)
+
+    def target(self):
+        return Path(self.destination.get()) if self.destination.get() else None
+
+    def select_folder(self, folder):
+        updating = self.task.get() == 'update'
+        if updating:
+            self.auto = False
+            if not installed(folder):                         # escolheu a pasta de fora
+                folder = self.usual(folder) or folder
+        self.picked = installed(folder) is not None
+        self.base = folder.parent if self.picked else folder
+        self.destination.set(str(folder if self.picked or updating else folder / folder_name(self.version)))
+        self.changed()
+
+    def follow(self):
+        """Se a pasta tem uma versão anterior, a janela passa sozinha para Atualizar; se ela deixa de ter, volta."""
+        if older(self.found):
+            if self.task.get() == 'install':
+                self.auto = True
+                self.task.set('update')
+        elif self.auto and self.found is None:
+            self.auto = False
+            self.task.set('install')
+
+    def look(self):
+        """Descobre, sem travar a janela, se o jogo que está na pasta é o desta versão ou um anterior."""
+        self.place.set()
+        token, folder = Event(), self.target()
+        self.place = token
+        self.found = CHECKING if self.manifest and folder and installed(folder) else None
+        if self.found:
+            Thread(target=self.check_folder, args=(folder, token), daemon=True).start()
+        else:
+            self.follow()
+        self.refresh()
+
+    def check_folder(self, folder, token):
+        def check():
+            if token.is_set():
+                raise Cancelled
+        try:
+            self.events.put(('folder', (token, inspect(folder, self.manifest, check))))
+        except Cancelled:
+            pass
+
+    def arrange(self):
+        """A pasta segue a versão da ROM, a não ser que a pessoa tenha escolhido uma pasta onde o jogo já está e que sirva."""
+        if self.picked:
+            here = installed(self.target())
+            if self.version in (None, here) or self.found == CHECKING or older(self.found):
+                return
+            self.picked = False
+        if self.task.get() == 'update' and not self.auto and not self.usual(self.base):
+            return                                             # não há outra pasta com o jogo: fica a que a pessoa escolheu
+        target = str(self.base / folder_name(self.version) if self.task.get() == 'install' or self.auto else self.usual(self.base))
+        if target != self.destination.get():
+            self.destination.set(target)
 
     def choose_rom(self):
         path = filedialog.askopenfilename(parent=self.root, title=self.say('rom'), filetypes=[
@@ -375,13 +524,12 @@ class Window:
         self.events.put(('validation', (token, state, detail)))
 
     def update_validation(self, state, detail=None):
-        if state != 'valid' and self.destination.get() == str(self.base / folder_name(self.version)):
-            self.destination.set(str(self.base / folder_name()))
         self.validation, self.version = state, detail if state == 'valid' else None
+        if state != 'checking':
+            self.arrange()
         self.more.pack_forget()
         if state == 'valid':
             self.show_note('found_' + self.version, NAVY)
-            self.destination.set(str(self.base / folder_name(self.version)))
         elif state == 'invalid':
             self.show_note(detail[0], ERROR, detail[1])
             if detail[0] in ('bad_version', 'bad_game', 'bad_modded'):
@@ -397,15 +545,49 @@ class Window:
         self.refresh()
 
     def refresh(self):
-        target, full = Path(self.destination.get()), self.mode.get() == 'full'
-        self.resume = not self.result and installed(target) is not None
-        ready = bool(self.manifest and self.validation not in ('checking', 'invalid') and
-                     (full if self.resume else target.parent.is_dir() and not target.exists() and self.validation == 'valid'))
-        self.go.configure(text=self.say('go_done' if self.result else 'go_resume' if self.resume and full else 'go_full' if full else 'go_rom'))
+        target, full = self.target(), self.mode.get() == 'full'
+        valid, exists, here = self.validation == 'valid', bool(target and target.exists()), installed(target) if target else None
+        if not self.running and not self.result:
+            if here is None and self.found not in (None, CHECKING):    # o jogo saiu da pasta depois da verificação
+                self.found = None
+                self.follow()
+            self.action = 'update' if self.task.get() == 'update' else 'resume' if self.found == CURRENT else 'install'
+        if self.action == 'update':
+            ready = valid and older(self.found) and self.version == here
+        elif self.action == 'resume':
+            ready = full and self.validation not in ('checking', 'invalid')
+        else:
+            ready = valid and self.found is None and not exists and target.parent.is_dir()
+        ready = bool(ready and self.manifest)
+        self.go.configure(text=self.say('go_done' if self.result else 'go_update' if self.action == 'update' else
+                                        'go_rom' if not full else 'go_resume' if self.action == 'resume' else 'go_full'))
         self.go.state(['!disabled'] if not self.running and (ready or self.result) else ['disabled'])
-        if not self.running and not self.result and self.manifest and not self.status_text[1].get('kept'):
-            self.set_status(('resume_full' if full else 'resume_rom') if self.resume else 'folder_exists' if target.exists() else
-                            'ready' if ready else 'start')
+        for button in self.tasks.values():
+            button.configure(state='disabled' if self.running or self.result else 'normal')
+        for widget in self.modes:                              # atualizar não muda o que já está instalado
+            widget.state(['disabled'] if self.running or self.result or self.action == 'update' else ['!disabled'])
+        if self.running or self.result or not self.manifest or self.status_text[1].get('kept'):
+            return
+        if self.found == CHECKING:
+            self.set_status('step_folder')
+        elif self.found == UNREADABLE:
+            self.set_status('busy_game')
+        elif self.action == 'update':
+            if older(self.found):
+                if valid and not ready:
+                    self.set_status('update_other', label=LABELS[here])
+                else:
+                    self.set_status('update_ready' if ready else 'update_rom', old=self.found, new=VERSION)
+            elif self.found == CURRENT:
+                self.set_status('update_current', new=VERSION)
+            else:
+                self.set_status('update_unknown' if self.found == UNKNOWN else 'update_empty' if target else 'update_pick')
+        elif self.action == 'resume':
+            self.set_status('resume_full' if full else 'resume_rom')
+        elif older(self.found):
+            self.set_status('install_old', old=self.found)
+        else:
+            self.set_status('other_game' if self.found == UNKNOWN else 'folder_exists' if exists else 'ready' if ready else 'start')
 
     # ---- instalação
 
@@ -419,14 +601,15 @@ class Window:
         self.cancel.clear()
         for widget in self.controls:
             widget.state(['disabled'])
+        self.place.set()
         self.open_output.state(['disabled'])
         self.stop.pack(side='right', padx=(0, 7))
         self.stop.state(['!disabled'])
         self.refresh()
-        Thread(target=self.worker, args=(Path(self.rom.get()), Path(self.destination.get()), self.mode.get() == 'full', self.resume,
+        Thread(target=self.worker, args=(Path(self.rom.get()), Path(self.destination.get()), self.mode.get() == 'full', self.action,
                                          self.language.get()), daemon=True).start()
 
-    def worker(self, rom, target, full, resume, language):
+    def worker(self, rom, target, full, action, language):
         previous = -1
 
         def emit(key):
@@ -442,14 +625,18 @@ class Window:
                 previous = percent
 
         try:
-            result = install(self.package_dir, rom, target, full=full, resume=resume, desktop=self.desktop, language=language,
-                             emit=emit, progress=progress, cancelled=self.cancel.is_set)
+            options = {'language': language, 'emit': emit, 'progress': progress, 'cancelled': self.cancel.is_set}
+            if action == 'update':
+                result = update(self.package_dir, rom, target, **options)
+            else:
+                result = install(self.package_dir, rom, target, full=full, resume=action == 'resume', desktop=self.desktop, **options)
         except (ValueError, OSError, Cancelled) as exc:
-            self.events.put(('finished', (None, problem(exc))))
+            self.events.put(('finished', (None, problem(exc), inspect(target, self.manifest))))
         else:
-            self.events.put(('finished', (result, None)))
+            self.events.put(('finished', (result, None, CURRENT)))
 
     def poll(self):
+        closed = False
         try:
             while True:
                 event, value = self.events.get_nowait()
@@ -458,6 +645,13 @@ class Window:
                     if token is self.token:
                         self.status_text = 'start', {}
                         self.update_validation(state, detail)
+                elif event == 'folder':
+                    token, found = value
+                    if token is self.place and not self.running:
+                        self.found = found
+                        self.arrange()
+                        self.follow()
+                        self.refresh()
                 elif event == 'stage' and not self.cancel.is_set():
                     self.progress.stop()
                     self.progress.configure(mode='indeterminate')
@@ -468,13 +662,16 @@ class Window:
                     self.progress.configure(mode='determinate', value=value)
                     self.set_status(self.status_text[0], value)
                 elif event == 'finished' and self.finish(*value):
+                    closed = True
                     return
         except Empty:
             pass
-        self.root.after(50, self.poll)
+        finally:                                               # um erro num evento não pode deixar a janela sem resposta
+            if not closed:
+                self.root.after(50, self.poll)
 
-    def finish(self, result, error):
-        self.running = False
+    def finish(self, result, error, found):
+        self.running, self.found = False, found
         self.progress.stop()
         self.progress.configure(mode='determinate', value=100 if result else 0)
         self.stop.pack_forget()
@@ -487,15 +684,18 @@ class Window:
             self.open_output.state(['!disabled'])
             if result[1]:
                 self.open_emulator.pack(side='right', padx=(0, 7))
-            self.set_status('done_full' if result[1] else 'done_rom')
+            if self.action == 'update':
+                self.set_status('done_update', hint='done_backup' if result[2] else None)
+            else:
+                self.set_status('done_full' if result[1] else 'done_rom')
             return False
         for widget in self.controls:
             widget.state(['!disabled'])
-        saved = installed(Path(self.destination.get())) is not None
-        if saved:
+        if found:
             self.open_output.state(['!disabled'])
         key, values = error
-        self.set_status(key, **values, kept=True, hint=saved)  # kept: o motivo fica na tela até a pessoa mudar alguma escolha
+        hint = 'update_kept' if older(found) or found == UNREADABLE else 'resume_hint' if found == CURRENT and self.action != 'update' else None
+        self.set_status(key, **values, kept=True, hint=hint)   # kept: o motivo fica na tela até a pessoa mudar alguma escolha
         self.refresh()
         return False
 
@@ -519,4 +719,5 @@ class Window:
             self.cancel_build()
         else:
             self.token.set()
+            self.place.set()
             self.root.destroy()

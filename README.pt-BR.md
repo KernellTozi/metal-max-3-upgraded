@@ -14,6 +14,7 @@ Mod de jogabilidade não oficial para **Metal Max 3** (Nintendo DS). Funciona co
 
 **Controles**
 - Segure B para correr, e ande na diagonal.
+- Embarque nos veículos do dobro da distância.
 - Segure L para o turbo, nas lutas e nas caixas de texto.
 - Aperte R na luta para ligar ou desligar a velocidade 3x.
 - Na mira de armas com alcance variável, L e R mudam o alcance.
@@ -31,7 +32,7 @@ Mod de jogabilidade não oficial para **Metal Max 3** (Nintendo DS). Funciona co
 - **Atrair com isca:** técnica nova do protagonista, no nível 25. Escolha um monstro e traga-o até você.
 - **Ken**, do Metal Max 2: Reloaded, pode ser recrutado no Bar do Nukka.
 - A oficina de chassi pode reverter um chassi ao modelo original.
-- Dá para chegar ao nível 999 só com experiência.
+- Dá para chegar ao nível 999 só com experiência. O Rompe-limite, que ficou sem uso, virou Barra de ouro.
 - Cada modificação de motor soma 0,10 t de carga e só 0,01 t de peso.
 - A **Camuflagem protetora** fica ligada até você desligar. A pé ela não faz efeito, e volta sozinha quando você entra no veículo.
 
@@ -48,23 +49,25 @@ Você precisa de Windows de 64 bits e da sua própria ROM. **O jogo não está i
 
 1. Abra o instalador. As bandeiras no canto superior mudam o idioma do programa inteiro.
 2. Escolha o seu arquivo `.nds`. O instalador reconhece a versão e usa o patch certo.
-3. Escolha a pasta e um dos modos:
+3. Com **Nova instalação** selecionada, escolha a pasta e um dos modos:
    - **Instalação completa para Windows (recomendado):** baixa o emulador melonDS da página oficial, configura e cria um atalho na área de trabalho.
    - **Gerar apenas o jogo com o mod (.nds):** para outro emulador ou plataforma. Funciona sem internet.
 
-Para jogar em português, a ROM precisa estar com a [nossa tradução PT-BR v1.1.0](https://github.com/KernellTozi/metal-max-3-pt-br). Aplique a tradução primeiro e o mod depois.
+Para jogar em português, a ROM precisa estar com a [nossa tradução PT-BR v1.1](https://github.com/KernellTozi/metal-max-3-pt-br). Aplique a tradução primeiro e o mod depois.
 
 A sua ROM não é alterada. O Windows pode avisar que o programa é desconhecido, porque ele não tem assinatura digital. Se quiser, compare o arquivo com o [SHA-256](SHA256.txt) publicado aqui.
 
 ### Atualizar de uma versão anterior
 
-Instale a versão nova sobre a ROM sem o mod, e não sobre o jogo que já tem o mod. Em português, atualize antes a tradução para a v1.1.0.
+Antes, salve dentro do jogo e feche o emulador.
 
-1. Mova ou renomeie o atalho antigo e a pasta antiga. Não apague a pasta: o seu save está nela.
-2. Instale a versão nova.
-3. Copie o arquivo `.sav` da pasta antiga para a nova.
+1. Abra o instalador novo e clique em **Atualizar o jogo instalado**.
+2. Escolha a sua ROM sem o mod e a pasta onde o jogo está instalado.
+3. Clique em **Atualizar**. Só o jogo é trocado: o save, os controles, o melonDS e o atalho ficam como estão. O instalador ainda faz uma cópia de segurança do save, na mesma pasta.
 
-Se você usa a Camuflagem protetora, ligue-a mais uma vez depois de atualizar.
+Em português, a ROM sem o mod precisa estar com a tradução v1.1. Se a sua ainda é a 1.0.0, atualize a tradução primeiro.
+
+Continue pelo save do próprio jogo: um save state do emulador, feito na versão anterior, pode travar. Se você usa a Camuflagem protetora e vem da versão 1.0.0, ligue-a mais uma vez.
 
 ### ROMs aceitas
 
@@ -74,7 +77,7 @@ O nome do arquivo não importa. O conteúdo precisa ser exatamente um destes:
 | --- | --- | --- | --- |
 | Japonesa original | 67.108.864 | `0FC508B3` | `a22662355b6437727de54cb9ffb06284b5b9eea9e62a9e7b99806440de062ff5` |
 | Inglesa, Metal Dreamers v1.0 | 67.108.864 | `F6793E12` | `4c47388a075a2deee3cabd1e630e1968d844b51b0a29429e2743fa8ec00e3595` |
-| Brasileira, [Kernell Tozi v1.1.0](https://github.com/KernellTozi/metal-max-3-pt-br) | 66.897.300 | `11F52D61` | `13112a87968989f39d958afce63b77b9c9cce83fe59ae3bd9fbe93ac5784a9b2` |
+| Brasileira, [Kernell Tozi v1.1.0 ou v1.1.1](https://github.com/KernellTozi/metal-max-3-pt-br) | 66.897.300 | `11F52D61` | `13112a87968989f39d958afce63b77b9c9cce83fe59ae3bd9fbe93ac5784a9b2` |
 
 ### Outros sistemas
 
@@ -82,9 +85,9 @@ Na [página de download](https://github.com/KernellTozi/metal-max-3-upgraded/rel
 
 | Patch | Aplicar na ROM | SHA-256 do resultado |
 | --- | --- | --- |
-| `METAL_MAX_3_UPGRADED_v1.1.0_JP.bps` | Japonesa | `a7e7e447f65318f0b339a953063fe7bc97548d86945b705c3e250a09c5af7326` |
-| `METAL_MAX_3_UPGRADED_v1.1.0_ENG.bps` | Inglesa | `3c49d03c2b3fe554d224c1dbe3a6b3a82c8b39ebe3850577d975319df77907ef` |
-| `METAL_MAX_3_UPGRADED_v1.1.0_BR.bps` | Brasileira | `3d2e35904abda7a1b112a3208c158182888881d4b32c6d13dbc740b9cf3fce60` |
+| `METAL_MAX_3_UPGRADED_v1.1.1_JP.bps` | Japonesa | `f9b277a5d177735342b00d5573d2334fc7c0bca078ce48507a9f0fa7d1a638a3` |
+| `METAL_MAX_3_UPGRADED_v1.1.1_ENG.bps` | Inglesa | `13e428926d8e71620a07409c95312938973d0b9fe24b209f916449c29cfd3f5e` |
+| `METAL_MAX_3_UPGRADED_v1.1.1_BR.bps` | Brasileira | `151ed97092e3ee1e650ff8ee9506392400fc602719d45219cffa406dea0a254e` |
 
 ## Bom saber
 

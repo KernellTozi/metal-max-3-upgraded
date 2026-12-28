@@ -1,14 +1,28 @@
 """Atalho nativo do Windows. Adaptado do instalador de Metal Max 4."""
 
 import ctypes as ct
+from contextlib import contextmanager
 from ctypes import wintypes as wt
 from pathlib import Path
+from secrets import token_hex
+from shutil import rmtree
 from subprocess import Popen, list2cmdline
 import sys
-from tempfile import TemporaryDirectory
 from uuid import UUID
 
 from .textos import Problem
+
+
+@contextmanager
+def scratch_folder(parent, prefix):
+    """Pasta de rascunho que herda as permissões de onde está, e os arquivos movidos dela também. A do tempfile só abre para quem a criou.
+    Se o Windows não deixar apagar algum resto (antivírus), a operação já feita continua valendo."""
+    path = Path(parent) / (prefix + token_hex(4))
+    path.mkdir()
+    try:
+        yield path
+    finally:
+        rmtree(path, ignore_errors=True)
 
 
 def game_argument(executable, rom):
@@ -62,7 +76,7 @@ def write_shortcut(desktop, executable, rom, icon, name, description):
                             (11, arguments), (7, description)):
             method(link, slot, ct.HRESULT, wt.LPCWSTR)(link, value)
         method(link, 17, ct.HRESULT, wt.LPCWSTR, ct.c_int)(link, str(icon), 0)
-        with TemporaryDirectory(dir=desktop, prefix='.mm3-atalho-') as temp:
+        with scratch_folder(desktop, '.mm3-atalho-') as temp:
             stage = Path(temp) / link_name
             method(persist, 6, ct.HRESULT, wt.LPCWSTR, wt.BOOL)(persist, str(stage), False)
             stage.rename(target)

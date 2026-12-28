@@ -1,6 +1,6 @@
 {
  "mod": "Metal Max 3 Upgraded",
- "versao": "1.1.0",
+ "versao": "1.1.1",
  "jogo": "Metal Max 3",
  "codigo": "BM9J",
  "versoes": {
@@ -12,13 +12,13 @@
    },
    "resultado": {
     "bytes": 68221325,
-    "sha256": "a7e7e447f65318f0b339a953063fe7bc97548d86945b705c3e250a09c5af7326",
-    "crc32": "AA55F7B2"
+    "sha256": "f9b277a5d177735342b00d5573d2334fc7c0bca078ce48507a9f0fa7d1a638a3",
+    "crc32": "1EFEEC15"
    },
    "patch": {
-    "nome": "METAL_MAX_3_UPGRADED_v1.1.0_JP.bps",
-    "bytes": 926806,
-    "sha256": "e99f295c8fcd49b79c876f1f2515cd05fed60c6896cb02c6ed1e3ae5d3fd2b99"
+    "nome": "METAL_MAX_3_UPGRADED_v1.1.1_JP.bps",
+    "bytes": 927260,
+    "sha256": "a6cca81943c4d80bf18900817a0d25bad17d79325da7065ce6161a50b157d318"
    }
   },
   "ENG": {
@@ -29,13 +29,13 @@
    },
    "resultado": {
     "bytes": 69188272,
-    "sha256": "3c49d03c2b3fe554d224c1dbe3a6b3a82c8b39ebe3850577d975319df77907ef",
-    "crc32": "3CD6AC18"
+    "sha256": "13e428926d8e71620a07409c95312938973d0b9fe24b209f916449c29cfd3f5e",
+    "crc32": "C77EFB20"
    },
    "patch": {
-    "nome": "METAL_MAX_3_UPGRADED_v1.1.0_ENG.bps",
-    "bytes": 905708,
-    "sha256": "454a87b9f8ccbe9f1866e1eef9bf1d59e2addcc1408dee61e2a9d912bd672858"
+    "nome": "METAL_MAX_3_UPGRADED_v1.1.1_ENG.bps",
+    "bytes": 912432,
+    "sha256": "87f54641f234d31cccc730d98efa889181fd67866a2fad07923c67ef1a295435"
    }
   },
   "BR": {
@@ -45,14 +45,14 @@
     "crc32": "11F52D61"
    },
    "resultado": {
-    "bytes": 67567098,
-    "sha256": "3d2e35904abda7a1b112a3208c158182888881d4b32c6d13dbc740b9cf3fce60",
-    "crc32": "2975CB07"
+    "bytes": 67567100,
+    "sha256": "151ed97092e3ee1e650ff8ee9506392400fc602719d45219cffa406dea0a254e",
+    "crc32": "8154A32D"
    },
    "patch": {
-    "nome": "METAL_MAX_3_UPGRADED_v1.1.0_BR.bps",
-    "bytes": 816603,
-    "sha256": "4957a0598b8611d10268f566ddedbedd42a5e7dd4dd66705b8b8d28bc2fccb16"
+    "nome": "METAL_MAX_3_UPGRADED_v1.1.1_BR.bps",
+    "bytes": 796138,
+    "sha256": "53e831534b30c423c0ac1705adb632965574d93f22305065a6614b85350f8405"
    }
   }
  }

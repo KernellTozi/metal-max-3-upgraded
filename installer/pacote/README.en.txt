@@ -1,4 +1,4 @@
-﻿Metal Max 3 Upgraded v1.1.0
+﻿Metal Max 3 Upgraded v1.1.1
 Gameplay mod for Metal Max 3 (Nintendo DS)
 Kernell Tozi - 2026
 
@@ -34,10 +34,14 @@ NEW CONTROLS
 
 
 UPDATING FROM AN OLDER VERSION
-  1. Move or rename the old shortcut and the old folder. Do not delete the
-     folder: your save is in it.
-  2. Install the new version.
-  3. Copy the .sav file from the old folder to this one.
+  1. Save inside the game and close the emulator.
+  2. Open the new installer and select Update installed game. Then choose your
+     ROM without the mod and this folder.
+  3. Click Update. Only the game and this text change: your save, keys, melonDS
+     and the shortcut stay. A copy of the save, with "backup" in its name, is
+     placed next to it.
+  After updating, continue from the save inside the game. An emulator save
+  state made in the older version may crash.
 
 
 YOUR SAVES
